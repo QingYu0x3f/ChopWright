@@ -19,7 +19,7 @@ No build step, no dependencies, no server, no network requests.
 - **CAD-style reference overlay** — upload, drag in or paste a scan; drag to move, wheel to zoom, Shift-drag to rotate; auto-align to the red outer ring; guides and 2.5 mm grid; lock; never included in the exported PNG.
 - **Aged ink (v1.1)** — Light / Standard / Heavy presets plus five fine controls (intensity, mottling, grain, dropout, edge roughness) and a reseed button. Deterministic texture stays consistent between the live preview and the export.
 - **Export** — 1024 / 2048 / 3072 / 4096 px square PNG, transparent or white background, DPI metadata for 42 mm output, editable filename, live preview and copy-to-clipboard.
-- **9 reference presets**, autosave to local storage, JSON config backup/import, reset, and a responsive desktop / tablet / mobile layout.
+- **9 demo presets** (fictional company names, no default codes), autosave to local storage, JSON config backup/import, reset, and a responsive desktop / tablet / mobile layout.
 - **100% client-side** — reference images and parameters never leave the browser.
 
 ## Quick start
@@ -74,19 +74,20 @@ The **做旧** tab turns the clean vector impression into a realistic stamped / 
 
 ## Presets
 
-Nine round-seal layouts are included, covering common Chinese company chop styles: contract seal, no-bottom-text public seal, two-line inner text, goods-received seal, long company name, large-character contract seal, thick bottom text without code, and a 13-character contract seal. Preset labels are in Chinese; the tool UI is Chinese.
+Nine round-seal layouts are included, covering common Chinese company chop styles: contract seal, no-bottom-text public seal, two-line inner text, goods-received seal, long company name, large-character contract seal, thick bottom text without code, and a 13-character contract seal. Preset labels are in Chinese; the tool UI is Chinese. All nine use fictional demo company names (e.g. `示例纺织品销售有限公司`) and carry no bottom code by default — type your own name and enable **底部弧形编号** to add a number.
 
-> **Demo data notice:** all company names, anti-counterfeit codes and sample seals in this repository (including the 9 presets and screenshots) are fictional demo data. No real company seal images, scans or contract files are included.
+> **Demo data notice:** all company names, anti-counterfeit codes and sample seals in this repository (including the 9 presets and screenshots) are fictional demo data. No real company seal images, scans or contract files are included. The default anti-counterfeit codes were removed from the presets; any sample numbers shown in the interface are placeholders.
 
 ## Verification
 
 - Tested in **Chrome 158** on Windows; 33/33 automated end-to-end checks passed for the aged-ink release (clean output byte-identical to v1.0, deterministic exports, preview/export consistency, responsive layout and accessibility checks).
 - The reference overlay, export pipeline, config round-trip and reset flow were exercised in the same suite.
 - The export path is deterministic: the same state and texture seed produce the same PNG.
+- After the 33-check suite, the demo presets were anonymised (fictional company names, default codes removed, default bottom text moved down 1 mm). Only preset data, labels, placeholders and two text positions changed; the rendering, aging, export and config code is unchanged. The final build was re-checked by the maintainer: all 9 presets load without warnings or codes, clean/aged exports and the export modal work, and no console or page errors occur. The full 33-check suite was not rerun on this final demo build.
 
 ## Known limitations
 
-- The outer ring is fixed at **Ø 42 mm** (the reference diameter); there is no diameter switch yet.
+- The outer ring is fixed at **Ø 42 mm** (the common reference diameter); there is no diameter switch yet.
 - Fonts are taken from the system. Windows gives the closest match (SimSun, STZhongsong, STSong, etc.); other systems fall back to serif fonts.
 - The aged look simulates ink texture only — no paper creases, stains, motion blur or perspective warping.
 - Clipboard copy, non-Chromium browsers, physical printing and very-low-memory 4096 px runs were not separately tested.

@@ -800,7 +800,7 @@ body.is-dragging .drop-overlay { opacity: 1; }
       <section class="block">
         <div class="block-head"><h2>样式模板</h2><span class="en">PRESETS</span></div>
         <div class="preset-grid" id="presetGrid" data-testid="preset-grid"></div>
-        <p class="block-note">9 款常用圆形公章样式预设，点击一键载入，再按需微调。</p>
+        <p class="block-note">9 款常用圆形公章样式预设（示例名称均为虚构、默认不含编号），点击一键载入，再按需微调。</p>
       </section>
 
       <section class="block">
@@ -825,7 +825,7 @@ body.is-dragging .drop-overlay { opacity: 1; }
             <label for="inputCode">底部弧形编号</label>
             <label class="switch" title="显示底部弧形编号"><input type="checkbox" data-key="showCode" data-testid="toggle-code" aria-label="显示底部弧形编号"><span class="track"></span></label>
           </div>
-          <input class="text-input" id="inputCode" data-key="code" data-testid="input-code" type="text" maxlength="24" placeholder="如：3300000000001" inputmode="numeric" autocomplete="off" spellcheck="false">
+          <input class="text-input" id="inputCode" data-key="code" data-testid="input-code" type="text" maxlength="24" placeholder="开启后输入数字编号（可选）" inputmode="numeric" autocomplete="off" spellcheck="false">
         </div>
       </section>
 
@@ -1020,7 +1020,7 @@ body.is-dragging .drop-overlay { opacity: 1; }
     <button class="modal-x" id="resetClose" data-testid="reset-close" type="button" title="关闭" aria-label="关闭重置确认"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
     <div class="confirm-icon" aria-hidden="true"><svg class="icon"><use href="#i-reset"></use></svg></div>
     <h2 id="resetTitle">恢复默认设置？</h2>
-    <p id="resetDesc">将回到默认模板「示例 · 合同章」，并清空当前的参考底图与所有调整；此操作无法撤销。</p>
+      <p id="resetDesc">将回到默认模板「示例 · 合同章」，并清空当前的参考底图与所有调整；此操作无法撤销。</p>
     <div class="confirm-actions">
       <button class="btn btn-light" id="btnCancelReset" data-testid="btn-cancel-reset" type="button">取消</button>
       <button class="btn btn-danger" id="btnConfirmReset" data-testid="btn-confirm-reset" type="button"><svg class="icon" aria-hidden="true"><use href="#i-reset"></use></svg>恢复默认</button>
@@ -1077,14 +1077,14 @@ const ROW_DEFS = {
   arcFontSize: { label: '字号', min: 4, max: 16, step: 0.1, unit: 'mm', hint: '字号为字模大小（em）；SimSun 实际墨高约为字号的 90%。' },
   arcWeight: { label: '笔画粗细', min: 0, max: 100, step: 1, unit: '', hint: '0 为常规细笔画；参考加粗章约 45–65，特粗可到 80 以上（不同字体观感略有差异）。' },
   arcSpacing: { label: '文字间距', min: -1, max: 5, step: 0.05, unit: 'mm', hint: '相邻两字墨迹之间的空隙；负值让文字更紧凑。' },
-  arcWidth: { label: '字宽比例', min: 35, max: 160, step: 1, unit: '%', hint: '100% 为标准字宽；参考章多为 55–80% 的长宋窄字。' },
+  arcWidth: { label: '字宽比例', min: 35, max: 160, step: 1, unit: '%', hint: '100% 为标准字宽；示例章多为 55–80% 的长宋窄字。' },
   arcGap: { label: '距外环间距', min: 0, max: 8, step: 0.05, unit: 'mm', hint: '文字外缘到外环内缘的距离；调大后环形文字整体向内收，半径随之减小。' },
 
   titleFontSize: { label: '字号', min: 2, max: 14, step: 0.1, unit: 'mm' },
   titleWeight: { label: '笔画粗细', min: 0, max: 100, step: 1, unit: '' },
   titleSpacing: { label: '文字间距', min: -1, max: 5, step: 0.05, unit: 'mm', hint: '相邻两字墨迹之间的空隙。' },
   titleWidth: { label: '字宽比例', min: 35, max: 160, step: 1, unit: '%' },
-  titleY: { label: '垂直位置 Y', min: 0, max: 18, step: 0.1, unit: 'mm', hint: '以圆心为 0、向下为正；有编号时约 9–10mm，无编号时约 11–13mm。' },
+  titleY: { label: '垂直位置 Y', min: 0, max: 18, step: 0.1, unit: 'mm', hint: '以圆心为 0、向下为正；有编号时约 9–10mm，无编号时约 11–13mm（示例预设均无编号）。' },
   titleX: { label: '水平位置 X', min: -10, max: 10, step: 0.1, unit: 'mm', hint: '向左为负、向右为正；默认 0 即水平居中。' },
 
   subFontSize: { label: '字号', min: 2, max: 10, step: 0.1, unit: 'mm' },
@@ -1095,14 +1095,14 @@ const ROW_DEFS = {
   subX: { label: '水平位置 X', min: -10, max: 10, step: 0.1, unit: 'mm' },
 
   codeFontSize: { label: '字号', min: 1.5, max: 5, step: 0.1, unit: 'mm' },
-  codeWeight: { label: '笔画粗细', min: 0, max: 60, step: 1, unit: '', hint: '编号一般较细，参考值 10–20。' },
+  codeWeight: { label: '笔画粗细', min: 0, max: 60, step: 1, unit: '', hint: '编号一般较细，常用值 10–20。' },
   codeSpacing: { label: '文字间距', min: -0.5, max: 3, step: 0.05, unit: 'mm', hint: '数字之间的墨迹空隙；越小越紧凑。' },
   codeRadius: { label: '弧形半径', min: 14, max: 20, step: 0.1, unit: 'mm', hint: '编号字心到圆心的距离；越大越贴近外环。' },
 
-  ringWidth: { label: '外环粗细', min: 0.4, max: 4, step: 0.05, unit: 'mm', hint: '圆环线条的宽度；参考值 1.0–1.3mm。' },
-  starSize: { label: '五角星大小', min: 2, max: 10, step: 0.05, unit: 'mm', hint: '五角星外接圆半径；参考值 5.7–6.8mm。' },
+  ringWidth: { label: '外环粗细', min: 0.4, max: 4, step: 0.05, unit: 'mm', hint: '圆环线条的宽度；常用值 1.0–1.3mm。' },
+  starSize: { label: '五角星大小', min: 2, max: 10, step: 0.05, unit: 'mm', hint: '五角星外接圆半径；常用值 5.7–6.8mm。' },
   starX: { label: '五角星水平偏移', min: -6, max: 6, step: 0.1, unit: 'mm' },
-  starY: { label: '五角星垂直偏移', min: -8, max: 8, step: 0.1, unit: 'mm', hint: '向下为正；参考章星心多略高于圆心（约 -1.5–0.5mm）。' },
+  starY: { label: '五角星垂直偏移', min: -8, max: 8, step: 0.1, unit: 'mm', hint: '向下为正；示例章星心多略高于圆心（约 -1.5–0.5mm）。' },
 
   ageStrength: { label: '做旧强度', min: 0, max: 100, step: 1, unit: '%', hint: '总强度；0 等同关闭，100 为极重做旧。建议先用下方「轻微 / 标准 / 重度」定档，再用强度微调。' },
   ageMottle: { label: '斑驳浓淡', min: 0, max: 100, step: 1, unit: '%', hint: '印泥浓淡不均的大片深浅变化；越大越像蘸墨不匀、局部发虚。' },
@@ -1112,7 +1112,7 @@ const ROW_DEFS = {
 };
 
 const COLOR_SWATCHES = [
-  { hex: '#D03245', name: '印泥红（参考中位）' },
+  { hex: '#D03245', name: '印泥红（默认）' },
   { hex: '#C8263A', name: '深朱红' },
   { hex: '#CD2337', name: '正红' },
   { hex: '#DC6573', name: '淡印泥' },
@@ -1131,86 +1131,86 @@ const BASE_STATE = {
   ageEnabled: false, ageStrength: 58, ageMottle: 50, ageGrain: 48, ageDropout: 30, ageRough: 42, ageSeed: 2026,
 };
 
-/* ---------- presets: target measurements derived from the workspace references ---------- */
+/* ---------- demo presets: fictional names, no anti-counterfeit numbers; layout targets only ---------- */
 const PRESET_SPECS = [
   {
-    id: 'gongzhang-nobottom', name: '示例·无底文', desc: '长宋·带编号',
-    company: '宁波示例纺织品有限公司', title: '', code: '3300000000002', showCode: true,
+    id: 'demo-nobottom', name: '示例·无底文', desc: '长宋 · 无底文',
+    company: '示例纺织品制造有限公司', title: '', code: '', showCode: false,
     ring: 1.15, star: 6.1, starY: 0.3,
     companyTarget: { inkH: 7.6, widthPct: 62, radiusMm: 14.3, spanDeg: 254.5, weight: 50 },
     rows: [],
-    number: { text: '3300000000002', inkH: 2.0, radiusMm: 17.5, spanDeg: 78, weight: 15 },
+    number: null,
   },
   {
-    id: 'hetong-zhuanyong', name: '示例·合同章', desc: '单行·带编号',
-    company: '宁波示例纺织品有限公司', title: '合同专用章', code: '3300000000001', showCode: true,
+    id: 'demo-hetong', name: '示例·合同章', desc: '单行底文 · 长宋窄字',
+    company: '示例纺织品销售有限公司', title: '合同专用章', code: '', showCode: false,
     ring: 1.15, star: 6.0, starY: -1.3,
     companyTarget: { inkH: 7.4, widthPct: 55, radiusMm: 14.3, spanDeg: 200, weight: 58 },
-    rows: [{ kind: 'title', text: '合同专用章', inkH: 7.6, widthPct: 58, targetWidth: 26.2, yCenter: 9.6, weight: 58 }],
-    number: { text: '3300000000001', inkH: 2.0, radiusMm: 17.7, spanDeg: 70, weight: 15 },
+    rows: [{ kind: 'title', text: '合同专用章', inkH: 7.6, widthPct: 58, targetWidth: 26.2, yCenter: 10.6, weight: 58 }],
+    number: null,
   },
   {
-    id: 'shuanghang-fuwen', name: '华彩·双行章', desc: '附文·带编号',
-    company: '浙江华彩印染有限公司', title: '合同专用章', subline: '印染加工', showSub: true,
-    code: '3300000000003', showCode: true,
+    id: 'demo-shuanghang', name: '示例·双行章', desc: '双行附文',
+    company: '示例印染加工有限公司', title: '合同专用章', subline: '印染加工', showSub: true,
+    code: '', showCode: false,
     ring: 1.10, star: 5.8, starY: -0.6,
     companyTarget: { inkH: 6.4, widthPct: 80, radiusMm: 15.4, spanDeg: 217, weight: 25 },
     rows: [
       { kind: 'sub', text: '印染加工', inkH: 4.6, widthPct: 82, targetWidth: 20.4, yCenter: 7.6, weight: 20 },
       { kind: 'title', text: '合同专用章', inkH: 4.5, widthPct: 82, targetWidth: 20.0, yCenter: 13.1, weight: 20 },
     ],
-    number: { text: '3300000000003', inkH: 2.0, radiusMm: 18.0, spanDeg: 68, weight: 12 },
+    number: null,
   },
   {
-    id: 'shouhuo-zhuanyong', name: '海尚·收货章', desc: '厚底文·无编号',
-    company: '宁波海尚进出口贸易有限公司', title: '收货专用章', code: '', showCode: false,
+    id: 'demo-shouhuo', name: '示例·收货章', desc: '厚底文 · 粗宋',
+    company: '示例国际贸易进出口有限公司', title: '收货专用章', code: '', showCode: false,
     ring: 1.15, star: 6.3, starY: 0,
     companyTarget: { inkH: 6.5, widthPct: 57, radiusMm: 15.3, spanDeg: 221.5, weight: 72 },
     rows: [{ kind: 'title', text: '收货专用章', inkH: 5.0, widthPct: 72, targetWidth: 21.3, yCenter: 12.6, weight: 62 }],
     number: null,
   },
   {
-    id: 'changming-gongzhang', name: '远瀛·长名章', desc: '14字·无底文',
-    company: '浙江远瀛纺织品进出口有限公司', title: '', code: '33000000000006', showCode: true,
+    id: 'demo-changming', name: '示例·长名章', desc: '14 字长名',
+    company: '示例纺织品进出口贸易有限公司', title: '', code: '', showCode: false,
     ring: 1.00, star: 6.6, starY: 0,
     companyTarget: { inkH: 6.9, widthPct: 64, radiusMm: 15.2, spanDeg: 264, weight: 42 },
     rows: [],
-    number: { text: '33000000000006', inkH: 2.1, radiusMm: 17.9, spanDeg: 76, weight: 12 },
+    number: null,
   },
   {
-    id: 'dazi-hetong', name: '星河·大字章', desc: '宽宋·无编号',
-    company: '星河先进纤维科技有限公司', title: '合同专用章', code: '', showCode: false,
+    id: 'demo-dazi', name: '示例·大字章', desc: '宽宋 · 大字',
+    company: '示例纤维材料科技有限公司', title: '合同专用章', code: '', showCode: false,
     ring: 1.05, star: 5.9, starY: 0,
     companyTarget: { inkH: 4.9, widthPct: 95, radiusMm: 16.55, spanDeg: 215.5, weight: 42 },
     rows: [{ kind: 'title', text: '合同专用章', inkH: 4.7, widthPct: 95, targetWidth: 27.5, yCenter: 11.1, weight: 38 }],
     number: null,
   },
   {
-    id: 'yunbo-gongzhang', name: '云帆·无底文', desc: '大字长宋·编号',
-    company: '宁波云帆纺织品有限公司', title: '', code: '33000000000005', showCode: true,
+    id: 'demo-longsong', name: '示例·长宋章', desc: '长宋大字',
+    company: '示例纺织品贸易有限公司', title: '', code: '', showCode: false,
     ring: 1.20, star: 6.4, starY: -0.2,
     companyTarget: { inkH: 7.9, widthPct: 64, radiusMm: 14.25, spanDeg: 254, weight: 55 },
     rows: [],
-    number: { text: '33000000000005', inkH: 1.9, radiusMm: 17.6, spanDeg: 68, weight: 15 },
+    number: null,
   },
   {
-    id: 'dexinghe-hetong', name: '德兴和·合同', desc: '10字·无编号',
-    company: '上海德兴和纺织有限公司', title: '合同专用章', code: '', showCode: false,
+    id: 'demo-slender', name: '示例·细长章', desc: '细长宋',
+    company: '示例服饰品贸易有限公司', title: '合同专用章', code: '', showCode: false,
     ring: 1.25, star: 5.9, starY: 0,
     companyTarget: { inkH: 7.1, widthPct: 67, radiusMm: 14.7, spanDeg: 210, weight: 48 },
     rows: [{ kind: 'title', text: '合同专用章', inkH: 7.2, widthPct: 66, targetWidth: 24.6, yCenter: 11.35, weight: 48 }],
     number: null,
   },
   {
-    id: 'haishang-hetong', name: '海尚·合同章', desc: '13字·带编号',
-    company: '宁波海尚进出口贸易有限公司', title: '合同专用章', code: '3300000000004', showCode: true,
+    id: 'demo-13char', name: '示例·13字章', desc: '13 字长名',
+    company: '示例纺织进出口贸易有限公司', title: '合同专用章', code: '', showCode: false,
     ring: 0.95, star: 6.6, starY: -0.15,
-    companyTarget: { inkH: 7.5, widthPct: 58, radiusMm: 15.1, spanDeg: 220, weight: 42 },
-    rows: [{ kind: 'title', text: '合同专用章', inkH: 7.4, widthPct: 60, targetWidth: 24.9, yCenter: 10.0, weight: 42 }],
-    number: { text: '3300000000004', inkH: 2.0, radiusMm: 17.8, spanDeg: 66, weight: 15 },
+    companyTarget: { inkH: 7.5, widthPct: 58, radiusMm: 15.1, spanDeg: 212, weight: 42 },
+    rows: [{ kind: 'title', text: '合同专用章', inkH: 7.4, widthPct: 60, targetWidth: 24.2, yCenter: 10.8, weight: 42 }],
+    number: null,
   },
 ];
-const DEFAULT_PRESET_ID = 'hetong-zhuanyong';
+const DEFAULT_PRESET_ID = 'demo-hetong';
 
 /* ============================================================
    Text metrics & glyph tiles
@@ -2254,7 +2254,7 @@ function buildSections() {
   <section class="sec" id="sec-arc">
     <div class="sec-head"><h3>环形文字</h3><span class="en">ARC TEXT</span></div>
     <p class="sec-hint">公司名称沿圆弧环绕，默认以正上方为中心对称展开；以下五项分别控制字形、粗细、间距、宽窄与到外环的距离。</p>
-    ${fontRow('arcFont', '字体', FONT_OPTIONS, 'arc-font', '参考章以宋体（含长宋窄体）为主；「华文中宋」更接近宽宋参考件，「华文宋体」更细长。')}
+      ${fontRow('arcFont', '字体', FONT_OPTIONS, 'arc-font', '示例章以宋体（含长宋窄体）为主；「华文中宋」更接近宽宋字形，「华文宋体」更细长。')}
     ${numRow('arcFontSize')}
     ${numRow('arcWeight')}
     ${numRow('arcSpacing')}
@@ -2290,7 +2290,7 @@ function buildSections() {
     </div>
     <div class="subgroup" id="codeGroup">
       <div class="sec-sub-head"><span class="sub-title">底部弧形编号</span><span class="sub-note">可选 · 沿底弧排列</span></div>
-      ${fontRow('codeFont', '数字字体', CODE_FONT_OPTIONS, 'code-font', '参考编号字形接近宋体数字，也可选 Times New Roman 或等宽体。')}
+      ${fontRow('codeFont', '数字字体', CODE_FONT_OPTIONS, 'code-font', '编号字形接近宋体数字，也可选 Times New Roman 或等宽体。')}
       ${numRow('codeFontSize')}
       ${numRow('codeWeight')}
       ${numRow('codeSpacing')}
@@ -2301,7 +2301,7 @@ function buildSections() {
 
   <section class="sec" id="sec-core">
     <div class="sec-head"><h3>环 · 星 · 色</h3><span class="en">RING · STAR · INK</span></div>
-    <p class="sec-hint">印章外径固定为 Ø42mm（参考章均为 42mm）。外环、五角星与印泥颜色在这里调整。</p>
+      <p class="sec-hint">印章外径固定为 Ø42mm（示例预设均为 42mm）。外环、五角星与印泥颜色在这里调整。</p>
     ${numRow('ringWidth')}
     ${numRow('starSize')}
     ${numRow('starX')}
@@ -2312,7 +2312,7 @@ function buildSections() {
         ${swatches}
         <label class="color-custom" title="自定义印泥颜色"><input type="color" id="colorCustom" data-key="color" data-testid="color-custom" value="#d03245" aria-label="自定义印泥颜色"><span>自定义</span></label>
       </div>
-      <p class="row-hint">参考章实测中位色为 #D03245（偏暖的印泥红）；想要更深的正式红可选 #C8263A。颜色越浅越像淡印泥。</p>
+      <p class="row-hint">示例预设采用 #D03245（偏暖的印泥红）；想要更深的正式红可选 #C8263A。颜色越浅越像淡印泥。</p>
     </div>
     <div class="sec-meta" id="coreMeta"></div>
   </section>
