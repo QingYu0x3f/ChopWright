@@ -1,0 +1,3653 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1b1917">
+<meta name="description" content="圆形公章制作器：在线制作仿现有公章样式的圆形公章，可调字体、粗细、字距、字宽、外环间距、环绕角度与底部文字，支持参考底图对齐描摹、辅助线与高清 PNG 导出。">
+<title>圆形公章制作器 · Seal Studio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23c92738'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23fff5e6' stroke-width='3'/%3E%3Cpath d='M32 15l4.2 10 10.8.8-8.2 7 2.6 10.5L32 37.5l-9.4 5.8 2.6-10.5-8.2-7 10.8-.8L32 15z' fill='%23fff5e6'/%3E%3C/svg%3E">
+<style>
+/* ============================================================
+   圆形公章制作器 · Seal Studio
+   Warm editorial / drafting desk visual language
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; }
+:root {
+  --ink: #1c1a17;
+  --paper: #ece7de;
+  --panel: #fbf9f5;
+  --panel-2: #f4f0e9;
+  --line: #e8e2d8;
+  --line-strong: #d7cfc1;
+  --text: #26231f;
+  --text-2: #625c53;
+  --text-3: #6f675b;
+  --red: #cd2337;
+  --red-deep: #a71e2c;
+  --red-soft: #fbeeed;
+  --brass: #b08a55;
+  --blue: #3e708f;
+  --accent: #cd2337;
+  --shadow: 0 16px 38px rgba(56, 44, 26, .09), 0 1px 2px rgba(56, 44, 26, .05);
+  --font-ui: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "STZhongsong", "华文中宋", "Songti SC", "Noto Serif SC", "SimSun", "宋体", serif;
+  --font-mono: "Cascadia Mono", "Consolas", "SFMono-Regular", "Menlo", monospace;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
+html { height: 100%; }
+body {
+  margin: 0;
+  min-height: 100%;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  color: var(--text);
+  background:
+    radial-gradient(1200px 620px at 12% -12%, #f8f4ed 0%, rgba(248, 244, 237, 0) 62%),
+    radial-gradient(900px 520px at 102% -4%, #f3eee5 0%, rgba(243, 238, 229, 0) 58%),
+    #ebe6dd;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+body.modal-open { overflow: hidden; }
+h1, h2, h3, h4, p { margin: 0; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:focus-visible { outline: 2px solid #d9a35a; outline-offset: 2px; }
+::selection { background: rgba(205, 35, 55, .18); }
+[hidden] { display: none !important; }
+
+.icon { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- top bar ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 80;
+  height: 64px; padding: 0 22px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  color: #f3eee4;
+  background: linear-gradient(180deg, #221f1c 0%, #1a1816 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, .07);
+  box-shadow: 0 8px 28px rgba(20, 16, 11, .22);
+}
+.brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.brand-mark {
+  width: 38px; height: 38px; flex: 0 0 auto; border-radius: 11px;
+  display: grid; place-items: center;
+  background: linear-gradient(150deg, #d63a4a 0%, #b42333 55%, #961b29 100%);
+  box-shadow: 0 7px 16px rgba(0, 0, 0, .38), inset 0 0 0 1px rgba(255, 255, 255, .22), inset 0 1px 0 rgba(255, 255, 255, .3);
+}
+.brand-mark svg { width: 26px; height: 26px; display: block; }
+.brand-text { min-width: 0; }
+.brand-text h1 {
+  font-family: var(--font-serif); font-weight: 700; font-size: 18px; line-height: 1.15;
+  letter-spacing: .14em; color: #f7f2e8; white-space: nowrap;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, .4);
+}
+.brand-text p {
+  margin-top: 4px; font-family: var(--font-mono); font-size: 10px; letter-spacing: .16em;
+  color: rgba(243, 238, 228, .62); white-space: nowrap;
+}
+.topbar-right { display: flex; align-items: center; gap: 9px; flex: 0 0 auto; }
+.save-state {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 11px; color: rgba(243, 238, 228, .55); white-space: nowrap; margin-right: 4px;
+  transition: color .3s;
+}
+.save-state::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%; background: #7fc08a;
+  box-shadow: 0 0 0 3px rgba(127, 192, 138, .13); transition: background .3s, box-shadow .3s;
+}
+.save-state.is-saving::before { background: #e0b56a; box-shadow: 0 0 0 3px rgba(224, 181, 106, .14); }
+.save-state.is-warn { color: #e9b3a8; }
+.save-state.is-warn::before { background: #e07b6a; box-shadow: 0 0 0 3px rgba(224, 123, 106, .14); }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  height: 36px; padding: 0 14px; border-radius: 10px;
+  border: 1px solid transparent; font-size: 12.5px; font-weight: 600; letter-spacing: .02em;
+  white-space: nowrap; transition: background .18s, border-color .18s, transform .12s, box-shadow .18s, filter .18s;
+  user-select: none;
+}
+.btn:active { transform: translateY(1px); }
+.btn .icon { width: 15px; height: 15px; }
+.btn-primary {
+  color: #fff; border-color: rgba(255, 255, 255, .16);
+  background: linear-gradient(180deg, #d63a4a 0%, #c12738 100%);
+  box-shadow: 0 6px 16px rgba(190, 32, 48, .32), inset 0 1px 0 rgba(255, 255, 255, .22);
+}
+.btn-primary:hover { filter: brightness(1.07); box-shadow: 0 8px 20px rgba(190, 32, 48, .38), inset 0 1px 0 rgba(255, 255, 255, .24); }
+.btn-ghost {
+  color: #e9e3d8; background: rgba(255, 255, 255, .045); border-color: rgba(255, 255, 255, .14);
+}
+.btn-ghost:hover { background: rgba(255, 255, 255, .1); color: #fff; }
+.btn-light {
+  color: #3c3630; background: #fff; border-color: #ddd6c9;
+  box-shadow: 0 1px 2px rgba(60, 45, 25, .06);
+}
+.btn-light:hover { background: #faf7f2; border-color: #cbbfa9; }
+.btn-danger {
+  color: #fff; background: linear-gradient(180deg, #c93242, #b12231); border-color: rgba(255, 255, 255, .14);
+  box-shadow: 0 6px 14px rgba(170, 32, 44, .24), inset 0 1px 0 rgba(255, 255, 255, .18);
+}
+.btn-danger:hover { filter: brightness(1.06); }
+.btn-sm { height: 34px; padding: 0 12px; font-size: 11.5px; border-radius: 9px; }
+.btn-label-short { display: none; }
+
+/* ---------- workspace ---------- */
+.workspace {
+  display: grid;
+  grid-template-columns: 304px minmax(0, 1fr) 356px;
+  gap: 14px;
+  height: calc(100vh - 64px);
+  max-width: 1880px;
+  margin: 0 auto;
+  padding: 14px 16px 16px;
+}
+.panel {
+  min-width: 0; min-height: 0;
+  overflow-y: auto; overflow-x: hidden;
+  background: linear-gradient(180deg, #fcfaf6 0%, #f9f6f0 100%);
+  border: 1px solid #e7e1d6;
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  scrollbar-width: thin;
+  scrollbar-color: #d5cec1 transparent;
+  position: relative;
+}
+.panel::-webkit-scrollbar { width: 8px; }
+.panel::-webkit-scrollbar-track { background: transparent; }
+.panel::-webkit-scrollbar-thumb { background: #d9d2c5; border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
+.panel::-webkit-scrollbar-thumb:hover { background: #c4bbab; background-clip: padding-box; border: 2px solid transparent; }
+
+/* ---------- left panel ---------- */
+.block { padding: 17px 18px 18px; border-bottom: 1px solid #ece7dd; }
+.block-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.block-head h2 {
+  font-family: var(--font-serif); font-weight: 700; font-size: 15.5px; letter-spacing: .1em; color: #2a2622;
+}
+.block-head .en { font-family: var(--font-mono); font-size: 10px; letter-spacing: .14em; color: #7a7265; white-space: nowrap; }
+.block-note { margin-top: 10px; font-size: 10.5px; line-height: 1.65; color: #6f675b; }
+.preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.preset-card {
+  position: relative; display: flex; align-items: center; gap: 6px; min-width: 0;
+  padding: 8px 6px; border: 1px solid #e7e1d6; border-radius: 12px;
+  background: #fffdfa; text-align: left;
+  transition: border-color .18s, box-shadow .18s, transform .18s, background .18s;
+}
+.preset-card:hover { border-color: #cdbfa9; box-shadow: 0 6px 14px rgba(72, 56, 34, .09); transform: translateY(-1px); }
+.preset-card.active {
+  border-color: #cf3344;
+  background: linear-gradient(160deg, #fffafa 0%, #fdf1f0 100%);
+  box-shadow: 0 0 0 2px rgba(205, 35, 55, .1), 0 8px 18px rgba(160, 34, 46, .1);
+}
+.preset-card.active::after {
+  content: ""; position: absolute; top: 7px; right: 7px; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--red); box-shadow: 0 0 0 3px rgba(205, 35, 55, .13);
+}
+.preset-thumb {
+  width: 36px; height: 36px; flex: 0 0 auto; border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #fff 0%, #f2ede4 100%);
+  border: 1px solid #ece5d8; box-shadow: inset 0 1px 2px rgba(255, 255, 255, .9), 0 2px 5px rgba(60, 45, 25, .07);
+  overflow: hidden; display: block;
+}
+.preset-meta { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.preset-name { font-size: 11.5px; font-weight: 700; color: #2c2823; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.preset-desc { font-size: 10px; color: #6f675b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.field + .field { margin-top: 12px; }
+.field-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.field-top label, .field > label { font-size: 12px; font-weight: 600; color: #57514a; letter-spacing: .01em; }
+.field-meta { font-size: 10px; color: #7a7265; white-space: nowrap; }
+.text-input {
+  width: 100%; height: 38px; padding: 0 11px; border-radius: 10px;
+  border: 1px solid #ded7ca; background: #fff; color: #26231f;
+  font-size: 13px; letter-spacing: .02em;
+  transition: border-color .16s, box-shadow .16s, background .16s;
+}
+.text-input::placeholder { color: #7a7265; font-size: 12px; letter-spacing: 0; }
+.text-input:hover { border-color: #c9bfad; }
+.text-input:focus { outline: none; border-color: var(--red); box-shadow: 0 0 0 3px rgba(205, 35, 55, .1); background: #fff; }
+.text-input:disabled { background: #f3efe8; color: #a79f92; border-color: #e8e2d8; cursor: not-allowed; }
+.field.is-off > .field-top label:first-child { color: #7a7265; }
+
+/* switch */
+.switch { position: relative; display: inline-block; width: 38px; height: 24px; flex: 0 0 auto; cursor: pointer; }
+.switch input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; z-index: 2; }
+.switch .track {
+  position: absolute; inset: 0; border-radius: 24px; background: #d8d2c6;
+  transition: background .18s; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .08);
+}
+.switch .track::after {
+  content: ""; position: absolute; top: 3px; left: 2px; width: 18px; height: 18px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .26); transition: transform .18s var(--ease);
+}
+.switch input:checked + .track { background: var(--red); }
+.switch input:checked + .track::after { transform: translateX(16px); }
+.switch input:focus-visible + .track { outline: 2px solid #e7bd8a; outline-offset: 2px; }
+
+/* reference */
+.ref-empty {
+  width: 100%; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 16px 12px 14px; border: 1.5px dashed #cec4b2; border-radius: 14px;
+  background: linear-gradient(180deg, #fbf9f4, #f6f2ea); color: #5f584e; text-align: center;
+  transition: border-color .18s, background .18s, transform .18s;
+}
+.ref-empty:hover { border-color: #c07078; background: linear-gradient(180deg, #fffbf9, #fbf3f1); }
+.ref-empty .icon { width: 23px; height: 23px; color: #b4874f; margin-bottom: 2px; }
+.ref-empty strong { font-size: 12.5px; font-weight: 700; color: #3c3630; letter-spacing: .02em; }
+.ref-empty span { font-size: 10.5px; color: #6f675b; }
+.ref-empty em { font-style: normal; font-size: 10px; color: #7a7265; margin-top: 3px; line-height: 1.55; }
+.ref-panel { --accent: #3e708f; }
+.ref-file-row { display: flex; align-items: center; gap: 9px; }
+.ref-thumb {
+  width: 44px; height: 44px; flex: 0 0 auto; border-radius: 9px; object-fit: cover;
+  border: 1px solid #e3dccf; background: #f4f0e9; box-shadow: 0 1px 3px rgba(60, 45, 25, .08);
+}
+.ref-file-meta { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px; }
+.ref-file-name { font-size: 11.5px; font-weight: 700; color: #342f2a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ref-file-sub { font-size: 10px; color: #6f675b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.icon-btn {
+  width: 28px; height: 28px; flex: 0 0 auto; display: inline-grid; place-items: center;
+  border-radius: 8px; border: 1px solid #e3dccf; background: #fff; color: #7c7468;
+  transition: background .16s, color .16s, border-color .16s;
+}
+.icon-btn:hover { background: #fbeeed; color: #b12736; border-color: #e6b6b9; }
+.icon-btn .icon { width: 14px; height: 14px; }
+.ref-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.mini-btn, .mini-toggle {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  height: 28px; padding: 0 9px; border-radius: 8px; border: 1px solid #e0d9cc;
+  background: #fff; color: #5f584e; font-size: 10.5px; font-weight: 600; letter-spacing: .01em;
+  transition: background .16s, border-color .16s, color .16s;
+}
+.mini-btn .icon, .mini-toggle .icon { width: 12px; height: 12px; }
+.mini-btn:hover, .mini-toggle:hover { background: #faf7f2; border-color: #cbbfa9; color: #2c2823; }
+.mini-btn:disabled { opacity: .4; cursor: not-allowed; }
+.mini-toggle[aria-pressed="true"] { background: #eef4f8; border-color: #b9d0de; color: #2f5a76; }
+.mini-toggle.lock[aria-pressed="true"] { background: #f7f0e3; border-color: #d9c39c; color: #86611f; }
+.ref-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 10px; margin-top: 10px; }
+.mini-field { min-width: 0; }
+.mini-field.wide { grid-column: 1 / -1; }
+.mini-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-bottom: 2px; }
+.mini-top label { font-size: 10.5px; font-weight: 600; color: #6b6459; }
+.mini-top .val input { width: 44px; height: 24px; font-size: 10.5px; }
+.mini-top .unit { font-size: 10px; color: #7a7265; }
+.mini-field .range { height: 24px; }
+.ref-hint { margin-top: 10px; font-size: 10px; line-height: 1.7; color: #6f675b; }
+.cfg-hint { margin: 0 0 9px; font-size: 10px; line-height: 1.7; color: #6f675b; }
+.cfg-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.cfg-actions .mini-btn { flex: 1 1 0; min-width: 112px; }
+.left-foot { padding: 13px 18px 17px; font-size: 10px; line-height: 1.75; color: #7a7265; letter-spacing: .01em; }
+
+/* ---------- stage ---------- */
+.stage-panel {
+  position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0;
+  border-radius: 20px; overflow: hidden;
+  background: #141311;
+  border: 1px solid #2c2925;
+  box-shadow: 0 20px 46px rgba(24, 20, 15, .26), 0 1px 0 rgba(255, 255, 255, .05) inset;
+}
+.stage-top {
+  flex: 0 0 auto; z-index: 6; min-height: 52px; padding: 8px 14px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  color: #e9e3d8;
+  background: linear-gradient(180deg, rgba(28, 26, 23, .94), rgba(22, 20, 18, .92));
+  border-bottom: 1px solid rgba(255, 255, 255, .06);
+}
+.stage-title { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; letter-spacing: .08em; color: #c9c0b1; white-space: nowrap; }
+.stage-dot { width: 6px; height: 6px; border-radius: 50%; background: #d44352; box-shadow: 0 0 0 3px rgba(212, 67, 82, .16); }
+.stage-chip {
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: .04em; color: #f0e9dc;
+  padding: 3px 8px; border-radius: 20px; border: 1px solid rgba(255, 255, 255, .14);
+  background: rgba(255, 255, 255, .05); white-space: nowrap;
+}
+.stage-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.tool-btn {
+  height: 30px; padding: 0 9px; display: inline-flex; align-items: center; gap: 5px;
+  border-radius: 8px; border: 1px solid rgba(255, 255, 255, .1);
+  background: rgba(255, 255, 255, .035); color: #d7cfc1;
+  font-size: 11px; letter-spacing: .02em; white-space: nowrap;
+  transition: background .16s, color .16s, border-color .16s, opacity .16s;
+}
+.tool-btn .icon { width: 13px; height: 13px; }
+.tool-btn:hover:not(:disabled) { background: rgba(255, 255, 255, .09); color: #fff; }
+.tool-btn:disabled { opacity: .32; cursor: not-allowed; }
+.tool-btn[aria-pressed="true"] { background: rgba(205, 35, 55, .2); border-color: rgba(226, 105, 114, .42); color: #fff; }
+.tool-sep { width: 1px; height: 16px; background: rgba(255, 255, 255, .11); margin: 0 2px; }
+.board {
+  flex: 1 1 auto; min-height: 0; position: relative;
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px; overflow: hidden;
+  background:
+    radial-gradient(rgba(255, 255, 255, .038) 1px, transparent 1.2px) 0 0 / 22px 22px,
+    radial-gradient(120% 95% at 50% 18%, #2e2b26 0%, #211f1c 48%, #161513 100%);
+}
+.sheet {
+  position: relative; flex: 0 0 auto; width: 620px; height: 620px; max-width: 100%;
+  background:
+    radial-gradient(130% 100% at 28% 12%, #fffefb 0%, #fdfbf6 55%, #faf7f0 100%);
+  border-radius: 3px; overflow: hidden; isolation: isolate;
+  box-shadow: 0 34px 70px rgba(0, 0, 0, .58), 0 2px 6px rgba(0, 0, 0, .35), 0 0 0 1px rgba(255, 255, 255, .08);
+  touch-action: pan-y;
+  transition: box-shadow .2s;
+}
+.sheet.ref-active { touch-action: none; cursor: grab; }
+.sheet.ref-active:active { cursor: grabbing; }
+.sheet::after {
+  content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgba(120, 100, 70, .08), inset 0 0 28px rgba(120, 100, 70, .05);
+}
+.grid-layer {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background-image:
+    radial-gradient(circle, rgba(120, 96, 62, .40) 1.15px, transparent 1.35px),
+    radial-gradient(circle, rgba(120, 96, 62, .20) .72px, transparent .92px);
+  background-size: calc(var(--grid-mm, 14px) * 5) calc(var(--grid-mm, 14px) * 5), var(--grid-mm, 14px) var(--grid-mm, 14px);
+  background-position: center center;
+  transition: opacity .2s;
+}
+.grid-layer.is-hidden { opacity: 0; }
+.ref-img {
+  position: absolute; left: 50%; top: 50%; z-index: 2; max-width: none;
+  pointer-events: none; user-select: none; -webkit-user-drag: none;
+  transform-origin: center center; will-change: transform;
+  border-radius: 2px;
+  mix-blend-mode: multiply;
+}
+.sheet.ref-active .ref-img { outline: 1px dashed rgba(62, 112, 143, .62); outline-offset: 3px; }
+.seal-canvas { position: absolute; inset: 0; z-index: 3; display: block; width: 100%; height: 100%; pointer-events: none; }
+.guides-svg { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; pointer-events: none; transition: opacity .2s; overflow: visible; }
+.guides-svg.is-hidden { opacity: 0; }
+.guides-svg * { vector-effect: non-scaling-stroke; }
+.stage-foot {
+  flex: 0 0 auto; min-height: 38px; padding: 7px 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  color: #a8a093; font-size: 10.5px; letter-spacing: .01em;
+  background: linear-gradient(180deg, rgba(22, 20, 18, .78), rgba(17, 16, 14, .92));
+  border-top: 1px solid rgba(255, 255, 255, .06);
+}
+.stage-status { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
+.stage-status > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.status-dot { width: 6px; height: 6px; border-radius: 50%; background: #9b9285; flex: 0 0 auto; transition: background .2s, box-shadow .2s; }
+.status-dot.is-active { background: #7fa8c4; box-shadow: 0 0 0 3px rgba(127, 168, 196, .14); }
+.status-dot.is-locked { background: #d6b16f; box-shadow: 0 0 0 3px rgba(214, 177, 111, .13); }
+.foot-right { color: #a69d8e; white-space: nowrap; }
+
+/* ---------- right panel ---------- */
+.rhead { padding: 16px 18px 9px; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.rhead h2 { font-family: var(--font-serif); font-weight: 700; font-size: 17px; letter-spacing: .1em; color: #2a2622; }
+.rhead p { margin-top: 5px; font-family: var(--font-mono); font-size: 10px; letter-spacing: .1em; color: #7a7265; }
+.rhead-badge {
+  font-family: var(--font-mono); font-size: 10px; font-weight: 600; color: #6f675b;
+  padding: 4px 8px; border: 1px solid #e2dacd; border-radius: 6px; background: #f7f3ec; margin-top: 2px;
+}
+.sec-nav {
+  position: sticky; top: 0; z-index: 12;
+  display: flex; gap: 5px; padding: 8px 16px 10px;
+  background: linear-gradient(180deg, #fbf9f5 76%, rgba(251, 249, 245, .9) 100%);
+  border-bottom: 1px solid #ece7dd;
+  overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.sec-nav::-webkit-scrollbar { display: none; }
+.sec-nav button {
+  position: relative; flex: 0 0 auto; height: 27px; padding: 0 10px; border-radius: 7px;
+  border: 1px solid #e6dfd3; background: #fff; color: #5f584e;
+  font-size: 11px; font-weight: 600; letter-spacing: .02em;
+  transition: background .16s, color .16s, border-color .16s;
+}
+.sec-nav button:hover { border-color: #c9bfad; color: #2c2823; }
+.sec-nav button.active { background: #2b2723; color: #fbf7ef; border-color: #2b2723; box-shadow: 0 3px 8px rgba(35, 28, 20, .18); }
+.sec-nav button[data-target="sec-age"].is-aged::after {
+  content: ""; position: absolute; top: 4px; right: 4px; width: 5px; height: 5px;
+  border-radius: 50%; background: var(--red); box-shadow: 0 0 0 2px #fffdf9;
+}
+.sec-nav button[data-target="sec-age"].is-aged.active::after { background: #f3c98b; box-shadow: 0 0 0 2px #2b2723; }
+.sec { padding: 15px 18px 16px; border-bottom: 1px solid #ece7dd; scroll-margin-top: 48px; }
+.sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 3px; }
+.sec-head h3 { font-family: var(--font-serif); font-weight: 700; font-size: 14px; letter-spacing: .08em; color: #2c2823; }
+.sec-head .en { font-family: var(--font-mono); font-size: 10px; letter-spacing: .12em; color: #7a7265; white-space: nowrap; }
+.sec-hint { font-size: 10.5px; line-height: 1.65; color: #6f675b; margin-bottom: 11px; }
+.sec.is-off .row, .sec.is-off .color-row { opacity: .42; }
+.sec.is-off .sec-hint { color: #7a7265; }
+.sec.is-off .sec-hint::after { content: " · 请先在左侧开启"; color: #7a7265; }
+.subgroup + .subgroup { margin-top: 14px; padding-top: 13px; border-top: 1px dashed #e8e2d8; }
+.sec-sub-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
+.sec-sub-head .sub-title { font-size: 12px; font-weight: 700; color: #3c3630; letter-spacing: .04em; }
+.sec-sub-head .sub-note { font-size: 10px; color: #7a7265; letter-spacing: .02em; white-space: nowrap; }
+.subgroup.is-off .row { opacity: .42; }
+.subgroup.is-off .row-hint { opacity: .55; }
+.subgroup.is-off .sec-meta::after { content: " · 未启用"; }
+.subgroup.is-off .sec-meta::before { background: #d5cec2; }
+.age-master {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 11px 12px; margin-bottom: 13px;
+  border: 1px solid #e8e0d3; border-radius: 12px;
+  background: linear-gradient(180deg, #fffdf9 0%, #f8f4ec 100%);
+}
+.age-master-text { min-width: 0; }
+.age-master-text b { display: block; font-size: 12.5px; font-weight: 700; color: #2c2823; letter-spacing: .03em; }
+.age-master-text span { display: block; margin-top: 3px; font-size: 10.5px; line-height: 1.6; color: #6f675b; }
+.age-master .switch { margin-right: 2px; }
+.age-presets { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 12px; }
+.age-preset {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  height: 30px; padding: 0 11px; border: 1px solid #ddd4c5; border-radius: 9px;
+  background: #fffdf9; color: #4a4238; font-family: inherit; font-size: 11.5px; font-weight: 600;
+  letter-spacing: .02em; cursor: pointer; white-space: nowrap;
+  transition: background .16s, color .16s, border-color .16s, box-shadow .16s;
+}
+.age-preset:hover { border-color: #bfb29d; color: #2c2823; }
+.age-preset.active { background: #2b2723; color: #fbf7ef; border-color: #2b2723; box-shadow: 0 3px 8px rgba(35, 28, 20, .16); }
+.age-preset:focus-visible { outline: 2px solid #e7bd8a; outline-offset: 2px; }
+.age-preset.age-reseed { margin-left: auto; border-style: dashed; color: #8a5a2c; }
+.age-preset.age-reseed:hover { color: #5f3c18; border-color: #c9a274; }
+.age-preset .icon { width: 12px; height: 12px; }
+.age-group.is-off .row { opacity: .42; }
+/* 档位/换印迹在关闭态仍可点击（点击即启用做旧），保持正常对比度，避免“看起来不可点” */
+.age-group.is-off .age-presets { opacity: 1; }
+.age-group.is-off .age-preset { cursor: pointer; }
+.preset-thumb { padding: 0; }
+.preset-card .preset-meta { flex: 1 1 auto; }
+.stage-panel.is-narrow .stage-title { display: none; }
+.sec-meta {
+  display: flex; align-items: center; gap: 6px; margin-top: 9px;
+  font-size: 10px; color: #6f675b; line-height: 1.4; font-variant-numeric: tabular-nums;
+}
+.sec-meta::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: #c7bfb2; flex: 0 0 auto; }
+.sec-meta.warn { color: #b06a1f; }
+.sec-meta.warn::before { background: #d28a2e; }
+.row { margin-top: 10px; }
+.row:first-of-type { margin-top: 0; }
+.row-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.row-top label { font-size: 12px; font-weight: 600; color: #57514a; letter-spacing: .01em; }
+.val { display: inline-flex; align-items: center; gap: 3px; }
+.num {
+  width: 50px; height: 24px; padding: 0 4px; text-align: right;
+  border: 1px solid transparent; background: transparent; border-radius: 6px;
+  font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; color: #2c2823;
+  transition: border-color .16s, background .16s, box-shadow .16s;
+  -moz-appearance: textfield;
+}
+.num::-webkit-outer-spin-button, .num::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.num:hover { border-color: var(--line); background: #fff; }
+.num:focus { outline: none; border-color: var(--accent); background: #fff; box-shadow: 0 0 0 2px rgba(205, 35, 55, .09); }
+.num:disabled { color: #a79f92; }
+.val .unit { min-width: 15px; text-align: left; font-family: var(--font-mono); font-size: 10px; color: #7a7265; }
+.range {
+  -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 26px;
+  margin: 0; padding: 0; background: transparent; cursor: pointer; --fill: 50%;
+}
+.range::-webkit-slider-runnable-track {
+  height: 3px; border-radius: 3px;
+  background: linear-gradient(to right, var(--accent) 0%, var(--accent) var(--fill, 50%), #e6e0d5 var(--fill, 50%), #e6e0d5 100%);
+}
+.range::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 14px; height: 14px; margin-top: -5.5px;
+  border-radius: 50%; background: #fff; border: 2px solid var(--accent);
+  box-shadow: 0 1px 4px rgba(120, 30, 40, .25);
+  transition: transform .12s, box-shadow .12s;
+}
+.range:hover::-webkit-slider-thumb { transform: scale(1.1); }
+.range:focus-visible { outline: none; }
+.range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(205, 35, 55, .16); }
+.range:disabled { opacity: .5; cursor: not-allowed; }
+.range::-moz-range-track { height: 3px; border-radius: 3px; background: #e6e0d5; }
+.range::-moz-range-progress { height: 3px; border-radius: 3px; background: var(--accent); }
+.range::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 2px solid var(--accent); box-shadow: 0 1px 4px rgba(120, 30, 40, .25); }
+.row-hint { margin-top: 4px; font-size: 10px; line-height: 1.55; color: #6f675b; }
+.select-wrap { position: relative; }
+.select {
+  width: 100%; height: 36px; padding: 0 30px 0 10px; border-radius: 10px;
+  border: 1px solid #ded7ca; background-color: #fff; color: #26231f; font-size: 12.5px;
+  appearance: none; -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238c8376' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 11px center;
+  transition: border-color .16s, box-shadow .16s;
+}
+.select:hover { border-color: #c9bfad; }
+.select:focus { outline: none; border-color: var(--red); box-shadow: 0 0 0 3px rgba(205, 35, 55, .1); }
+.select:disabled { opacity: .5; background-color: #f5f1ea; }
+.color-row { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-top: 4px; }
+.swatch {
+  width: 25px; height: 25px; padding: 0; border-radius: 50%; border: 2px solid #fff;
+  box-shadow: 0 0 0 1px #d9d2c6, 0 2px 5px rgba(60, 45, 25, .14);
+  transition: transform .14s, box-shadow .14s;
+}
+.swatch:hover { transform: translateY(-1px) scale(1.05); }
+.swatch.active { box-shadow: 0 0 0 2px #2b2723, 0 3px 8px rgba(60, 45, 25, .22); }
+.color-custom {
+  display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 2px 8px 2px 3px;
+  border: 1px solid #e5dfd3; border-radius: 20px; background: #fff; cursor: pointer;
+  font-size: 10px; color: #6b6459; transition: border-color .16s;
+}
+.color-custom:hover { border-color: #cbbfa9; }
+input[type="color"] {
+  -webkit-appearance: none; appearance: none; width: 24px; height: 24px; padding: 0;
+  border: none; border-radius: 50%; background: transparent; cursor: pointer; overflow: hidden;
+}
+input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+input[type="color"]::-webkit-color-swatch { border: 1px solid #d9d2c6; border-radius: 50%; }
+.color-hex {
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: .04em; color: #6f675b;
+  padding: 3px 6px; border-radius: 5px; background: #f4f0e8; margin-left: auto;
+}
+.export-cta {
+  margin: 14px 18px 6px; padding: 14px 14px 14px 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  border-radius: 14px; color: #f3eee4;
+  background:
+    radial-gradient(140% 160% at 100% 0%, rgba(205, 35, 55, .32) 0%, rgba(205, 35, 55, 0) 58%),
+    linear-gradient(140deg, #25221e 0%, #1b1917 100%);
+  box-shadow: 0 12px 26px rgba(30, 24, 18, .2), inset 0 1px 0 rgba(255, 255, 255, .08);
+}
+.export-cta div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.export-cta strong { font-family: var(--font-serif); font-size: 13px; letter-spacing: .08em; color: #faf5eb; }
+.export-cta span { font-size: 10px; line-height: 1.5; color: rgba(243, 238, 228, .68); }
+.right-foot { padding: 8px 18px 16px; font-size: 10px; line-height: 1.7; color: #7a7265; }
+
+/* ---------- overlays / modals ---------- */
+.drop-overlay {
+  position: fixed; inset: 0; z-index: 150; display: grid; place-items: center;
+  background: rgba(16, 14, 12, .78); backdrop-filter: blur(5px);
+  opacity: 0; pointer-events: none; transition: opacity .18s;
+}
+body.is-dragging .drop-overlay { opacity: 1; }
+.drop-card {
+  border: 1.5px dashed rgba(255, 255, 255, .36); border-radius: 22px; padding: 34px 46px;
+  text-align: center; color: #f4efe6; background: rgba(255, 255, 255, .045);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .4);
+}
+.drop-card .icon { width: 34px; height: 34px; color: #e9b78a; margin-bottom: 10px; }
+.drop-card strong { display: block; font-family: var(--font-serif); font-size: 17px; letter-spacing: .12em; }
+.drop-card span { display: block; margin-top: 7px; font-size: 11px; color: rgba(244, 239, 230, .58); }
+
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 200; padding: 22px; overflow-y: auto;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(14, 12, 10, .68); backdrop-filter: blur(7px) saturate(.92);
+  animation: fadeIn .18s ease;
+}
+.modal {
+  position: relative; width: min(880px, 100%); max-height: calc(100vh - 44px); overflow-y: auto;
+  padding: 24px 28px 26px; border-radius: 22px;
+  background: linear-gradient(180deg, #fdfbf8 0%, #f8f5ef 100%);
+  border: 1px solid rgba(255, 255, 255, .6);
+  box-shadow: 0 44px 120px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .7);
+  animation: rise .24s var(--ease);
+  scrollbar-width: thin; scrollbar-color: #d5cec1 transparent;
+}
+.modal::-webkit-scrollbar { width: 8px; }
+.modal::-webkit-scrollbar-thumb { background: #d9d2c5; border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
+.modal-x {
+  position: absolute; top: 15px; right: 15px; z-index: 2; width: 34px; height: 34px;
+  display: grid; place-items: center; border-radius: 50%;
+  border: 1px solid #e3dcd0; background: #fff; color: #5f584e;
+  transition: background .16s, color .16s, border-color .16s;
+}
+.modal-x:hover { background: #f3eee6; color: #2c2823; }
+.modal-x .icon { width: 15px; height: 15px; }
+.modal-head .eyebrow { font-family: var(--font-mono); font-size: 10px; font-weight: 600; letter-spacing: .2em; color: #8f6c3a; }
+.modal-head h2 { margin-top: 7px; font-family: var(--font-serif); font-weight: 700; font-size: 23px; letter-spacing: .1em; color: #282420; }
+.modal-head p { margin-top: 7px; font-size: 11.5px; line-height: 1.7; color: #7c7468; max-width: 54ch; }
+.export-body { display: grid; grid-template-columns: 286px minmax(0, 1fr); gap: 26px; margin-top: 18px; align-items: start; }
+.export-preview-col { min-width: 0; }
+.export-preview-wrap {
+  aspect-ratio: 1; width: 100%; display: grid; place-items: center; padding: 13px;
+  border-radius: 15px; border: 1px solid #e4ddd1;
+  background-color: #f2eee7;
+  background-image:
+    linear-gradient(45deg, #e6e1d8 25%, transparent 25%),
+    linear-gradient(-45deg, #e6e1d8 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #e6e1d8 75%),
+    linear-gradient(-45deg, transparent 75%, #e6e1d8 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+  box-shadow: inset 0 1px 4px rgba(60, 45, 25, .08);
+  transition: background .2s;
+}
+.export-preview-wrap.is-white { background: #fff; background-image: none; }
+#exportPreview { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: 6px; }
+.export-preview-meta { margin-top: 9px; text-align: center; font-family: var(--font-mono); font-size: 10px; letter-spacing: .04em; color: #6f675b; }
+.opt-group { margin-bottom: 15px; }
+.opt-group > label, .filename-label { display: block; margin-bottom: 6px; font-size: 11px; font-weight: 600; color: #625c53; letter-spacing: .02em; }
+.size-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.size-opt {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
+  padding: 8px 10px; border: 1px solid #e4ddd1; border-radius: 10px; background: #fff; text-align: left;
+  transition: border-color .16s, background .16s, box-shadow .16s;
+}
+.size-opt b { font-family: var(--font-mono); font-weight: 600; font-size: 12px; color: #2c2823; letter-spacing: .02em; }
+.size-opt span { font-size: 10px; color: #7a7265; }
+.size-opt:hover { border-color: #cbbfa9; }
+.size-opt.active { border-color: var(--red); background: #fff8f7; box-shadow: 0 0 0 2px rgba(205, 35, 55, .09); }
+.seg { display: flex; gap: 2px; padding: 3px; background: #f0ece4; border: 1px solid #e6e0d5; border-radius: 10px; }
+.seg button {
+  flex: 1 1 0; height: 33px; border: 0; border-radius: 8px; background: transparent;
+  font-size: 11px; font-weight: 600; color: #6b6459;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  transition: background .16s, color .16s, box-shadow .16s;
+}
+.seg button .icon { width: 13px; height: 13px; }
+.seg button:hover { color: #2c2823; }
+.seg button.active { background: #fff; color: #2c2823; box-shadow: 0 1px 4px rgba(60, 45, 25, .12), 0 0 0 1px rgba(60, 45, 25, .04); }
+.export-info { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 2px 0 11px; }
+.info-cell { padding: 7px 9px; border-radius: 9px; background: #f4f0e8; border: 1px solid #ece6dc; }
+.info-cell em { display: block; font-style: normal; font-size: 10px; color: #7a7265; letter-spacing: .02em; margin-bottom: 2px; }
+.info-cell strong { font-family: var(--font-mono); font-weight: 600; font-size: 11px; color: #2c2823; }
+.filename {
+  padding: 8px 10px; border-radius: 9px; background: #fff; border: 1px dashed #d9d2c6;
+  font-family: var(--font-mono); font-size: 10px; line-height: 1.55; color: #625c53;
+  word-break: break-all;
+}
+.export-actions { display: flex; gap: 8px; margin-top: 14px; }
+.export-actions .btn { height: 42px; border-radius: 11px; font-size: 12.5px; }
+.export-actions .btn:first-child { flex: 1 1 auto; }
+.export-note { margin-top: 11px; font-size: 10px; line-height: 1.7; color: #6f675b; }
+.confirm-modal { width: min(430px, 100%); padding: 26px 28px 24px; }
+.confirm-icon {
+  width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+  background: #fbeeed; color: #b12736; border: 1px solid #f0d2d3; margin-bottom: 13px;
+}
+.confirm-icon .icon { width: 19px; height: 19px; }
+.confirm-modal h2 { font-family: var(--font-serif); font-size: 21px; letter-spacing: .08em; color: #282420; }
+.confirm-modal p { margin-top: 9px; font-size: 12px; line-height: 1.85; color: #6b6459; }
+.confirm-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+.confirm-actions .btn { height: 38px; padding: 0 16px; }
+.toast {
+  position: fixed; left: 50%; bottom: 28px; z-index: 300; max-width: min(90vw, 480px);
+  padding: 10px 16px; border-radius: 11px; text-align: center;
+  background: #231f1b; color: #f7f2e9; font-size: 12px; line-height: 1.55;
+  border: 1px solid rgba(255, 255, 255, .09);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, .36);
+  opacity: 0; pointer-events: none; transform: translate(-50%, 12px);
+  transition: opacity .2s, transform .2s var(--ease);
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast.is-error { background: #3a2021; border-color: rgba(220, 90, 90, .38); }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rise { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+/* ---------- responsive ---------- */
+@media (max-width: 1360px) {
+  .workspace { grid-template-columns: 288px minmax(0, 1fr) 340px; gap: 12px; padding: 12px; }
+}
+@media (max-width: 1239px) {
+  html, body { height: auto; }
+  body { overflow-x: hidden; overflow-y: auto; }
+  .topbar { height: 58px; padding: 0 14px; }
+  .workspace {
+    height: auto; max-width: none; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px; padding: 12px;
+  }
+  .stage-panel { grid-column: 1 / -1; order: -1; height: min(64vh, 620px); min-height: 440px; }
+  .panel { overflow: visible; max-height: none; border-radius: 16px; }
+  .right-panel .sec-nav { position: static; }
+  .left-panel { order: 0; }
+  .right-panel { order: 1; }
+  .brand-text p { display: none; }
+}
+@media (max-width: 820px) {
+  .workspace { grid-template-columns: minmax(0, 1fr); }
+  .stage-panel { height: min(62vh, 540px); min-height: 400px; }
+  .preset-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 560px) {
+  .topbar { padding: 0 10px; gap: 8px; height: 56px; }
+  .brand { gap: 8px; }
+  .brand-mark { width: 34px; height: 34px; border-radius: 10px; }
+  .brand-mark svg { width: 23px; height: 23px; }
+  .brand-text h1 { font-size: 15.5px; letter-spacing: .08em; }
+  .save-state { display: none; }
+  .btn { height: 34px; padding: 0 11px; font-size: 12px; }
+  .btn-reset .btn-text { display: none; }
+  .btn-label-long { display: none; }
+  .btn-label-short { display: inline; }
+  .topbar-right { gap: 6px; }
+  .workspace { padding: 8px; gap: 8px; }
+  .stage-panel { border-radius: 16px; height: min(60vh, 500px); min-height: 380px; }
+  .stage-top { padding: 8px 10px; flex-wrap: wrap; row-gap: 6px; }
+  .stage-title { display: none; }
+  .stage-tools { width: 100%; justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .stage-tools::-webkit-scrollbar { display: none; }
+  .tool-btn { flex: 0 0 auto; padding: 0 8px; }
+  .tool-sep { flex: 0 0 auto; }
+  .board { padding: 10px; }
+  .stage-foot { padding: 7px 12px; font-size: 10px; }
+  .foot-right { display: none; }
+  .panel { border-radius: 16px; }
+  .block { padding: 14px 14px 15px; }
+  .rhead { padding: 14px 14px 8px; }
+  .sec-nav { padding: 8px 12px 9px; }
+  .sec { padding: 13px 14px 15px; }
+  .export-cta { margin: 12px 14px 6px; }
+  .right-foot, .left-foot { padding-left: 14px; padding-right: 14px; }
+  .modal-backdrop { padding: 10px; align-items: flex-start; }
+  .modal { padding: 20px 18px 20px; border-radius: 18px; max-height: calc(100vh - 20px); margin: auto 0; }
+  .modal-head h2 { font-size: 20px; }
+  .modal-head p { font-size: 11px; }
+  .export-body { grid-template-columns: 1fr; gap: 16px; margin-top: 14px; }
+  .export-preview-col { display: flex; flex-direction: column; align-items: center; }
+  .export-preview-wrap { width: min(230px, 68vw); }
+  .export-controls { width: 100%; }
+  .export-actions { flex-direction: column; }
+  .export-actions .btn { width: 100%; }
+  .confirm-modal { padding: 22px 18px 20px; }
+  .drop-card { padding: 26px 24px; }
+  .toast { bottom: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* ---------- runtime additions ---------- */
+.seg button .icon { display: none; }
+.seg button.active .icon { display: inline-block; }
+.preset-card { cursor: pointer; }
+.sec { scroll-margin-top: 56px; }
+.export-preview-wrap canvas { display: block; width: 100%; height: auto; }
+
+</style>
+</head>
+<body>
+
+<!-- SVG icon symbols -->
+<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4"/><path d="M7.5 8.5L12 4l4.5 4.5"/><path d="M4.5 15.5V19a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-3.5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4.5 16v3a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-3"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.35-5.65"/><path d="M4 4.5V9h4.5"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><path d="M12 2.2v3M12 18.8v3M2.2 12h3M18.8 12h3"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-guides" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4" stroke-dasharray="2.2 2.8"/><path d="M12 3.6v16.8M3.6 12h16.8"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.2" height="6.2" rx="1.2"/><rect x="13.8" y="4" width="6.2" height="6.2" rx="1.2"/><rect x="4" y="13.8" width="6.2" height="6.2" rx="1.2"/><rect x="13.8" y="13.8" width="6.2" height="6.2" rx="1.2"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.2" r="1.1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.6 12S6.2 6 12 6s9.4 6 9.4 6-3.6 6-9.4 6-9.4-6-9.4-6Z"/><circle cx="12" cy="12" r="2.6"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.6h6V7M6.6 7l.8 12.4h9.2L17.4 7"/><path d="M10 11v5M14 11v5"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.4" cy="9.6" r="1.6"/><path d="M3.5 17l5-4.4 4 3.4 3-2.4 5 4"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></symbol>
+    <symbol id="i-align" viewBox="0 0 24 24"><path d="M4 8.5V4h4.5M15.5 4H20v4.5M20 15.5V20h-4.5M8.5 20H4v-4.5"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 8.5V4h4.5M15.5 4H20v4.5M20 15.5V20h-4.5M8.5 20H4v-4.5"/><rect x="8.6" y="8.6" width="6.8" height="6.8" rx="1.2"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3.6L2.9 19.6h18.2L12 3.6Z"/><path d="M12 9.4v4.4"/><circle cx="12" cy="16.6" r=".95" fill="currentColor" stroke="none"/></symbol>
+  </defs>
+</svg>
+
+<div class="app" id="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14.5" fill="none" stroke="#fff7ea" stroke-width="2"/><path d="M20 10.4l2.6 6.2 6.7.5-5.1 4.4 1.6 6.5L20 24.4l-5.8 3.6 1.6-6.5-5.1-4.4 6.7-.5L20 10.4Z" fill="#fff7ea"/></svg>
+      </span>
+      <div class="brand-text">
+        <h1>圆形公章制作器</h1>
+        <p>SEAL STUDIO · 仿公章样式 · 底图描摹 · 高清导出</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="save-state" id="saveState">自动保存已开启</span>
+      <button class="btn btn-ghost btn-reset" id="btnReset" data-testid="btn-reset" type="button" title="恢复默认设置">
+        <svg class="icon" aria-hidden="true"><use href="#i-reset"></use></svg><span class="btn-text">重置</span>
+      </button>
+      <button class="btn btn-primary btn-export" id="btnExport" data-testid="btn-export" type="button">
+        <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg><span class="btn-label-long">导出 PNG</span><span class="btn-label-short">导出</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- ================= LEFT PANEL ================= -->
+    <aside class="panel left-panel" data-testid="left-panel" aria-label="模板与文案">
+      <section class="block">
+        <div class="block-head"><h2>样式模板</h2><span class="en">PRESETS</span></div>
+        <div class="preset-grid" id="presetGrid" data-testid="preset-grid"></div>
+        <p class="block-note">9 款常用圆形公章样式预设，点击一键载入，再按需微调。</p>
+      </section>
+
+      <section class="block">
+        <div class="block-head"><h2>公章文案</h2><span class="en">CONTENT</span></div>
+        <div class="field">
+          <div class="field-top"><label for="inputCompany">公司名称（环形）</label><span class="field-meta" id="companyMeta">0 字</span></div>
+          <input class="text-input" id="inputCompany" data-key="company" data-testid="input-company" type="text" maxlength="40" placeholder="输入公司全称" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="field">
+          <div class="field-top"><label for="inputTitle">底部文字（水平）</label><span class="field-meta">留空即不显示</span></div>
+          <input class="text-input" id="inputTitle" data-key="title" data-testid="input-title" type="text" maxlength="24" placeholder="如：合同专用章" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="field" id="fieldSub">
+          <div class="field-top">
+            <label for="inputSubline">内圈附文</label>
+            <label class="switch" title="显示内圈附文"><input type="checkbox" data-key="showSub" data-testid="toggle-subline" aria-label="显示内圈附文"><span class="track"></span></label>
+          </div>
+          <input class="text-input" id="inputSubline" data-key="subline" data-testid="input-subline" type="text" maxlength="20" placeholder="如：印染加工" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="field" id="fieldCode">
+          <div class="field-top">
+            <label for="inputCode">底部弧形编号</label>
+            <label class="switch" title="显示底部弧形编号"><input type="checkbox" data-key="showCode" data-testid="toggle-code" aria-label="显示底部弧形编号"><span class="track"></span></label>
+          </div>
+          <input class="text-input" id="inputCode" data-key="code" data-testid="input-code" type="text" maxlength="24" placeholder="如：3300000000001" inputmode="numeric" autocomplete="off" spellcheck="false">
+        </div>
+      </section>
+
+      <section class="block">
+        <div class="block-head"><h2>参考底图</h2><span class="en">TRACE OVERLAY</span></div>
+        <button class="ref-empty" id="refEmpty" data-testid="btn-ref-empty" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#i-image"></use></svg>
+          <strong>上传参考图</strong>
+          <span>拖入、Ctrl + V 粘贴，或点击选择</span>
+          <em>建议白底 / 透明底的公章图<br>载入后自动按外环对齐，可拖动微调</em>
+        </button>
+        <div class="ref-panel" id="refPanel" data-testid="ref-panel" hidden>
+          <div class="ref-file-row">
+            <img class="ref-thumb" id="refThumb" alt="参考图缩略图">
+            <div class="ref-file-meta">
+              <span class="ref-file-name" id="refFileName">参考图</span>
+              <span class="ref-file-sub" id="refFileSub"></span>
+            </div>
+            <button class="icon-btn" id="refRemove" data-testid="ref-remove" type="button" title="移除参考图" aria-label="移除参考图"><svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg></button>
+          </div>
+          <div class="ref-actions">
+            <button class="mini-btn" id="refAlign" data-testid="ref-align" type="button" title="按红章外接范围对齐画板外环"><svg class="icon" aria-hidden="true"><use href="#i-target"></use></svg>对齐外环</button>
+            <button class="mini-btn" id="refFit" data-testid="ref-fit" type="button" title="缩放到刚好放进画板"><svg class="icon" aria-hidden="true"><use href="#i-fit"></use></svg>适应画板</button>
+            <button class="mini-toggle" id="refShow" data-testid="ref-show" type="button" aria-pressed="true" title="显示或隐藏参考底图"><svg class="icon" aria-hidden="true"><use href="#i-eye"></use></svg><span>显示中</span></button>
+            <button class="mini-toggle lock" id="refLock" data-testid="ref-lock" type="button" aria-pressed="false" title="锁定后画板上的拖动、缩放、旋转都不会移动参考图"><svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg><span>锁定</span></button>
+            <button class="mini-btn" id="refReset" data-testid="ref-reset" type="button" title="恢复参考图初始对齐位置与透明度">还原位置</button>
+          </div>
+          <div class="ref-grid">
+            <div class="mini-field">
+              <div class="mini-top"><label for="refX">水平位置 X</label><span class="val"><input class="num" id="refX" data-ref="x" data-testid="ref-x" type="number" step="0.5" min="-100" max="100" inputmode="decimal"><span class="unit">%</span></span></div>
+              <input class="range" data-ref-range="x" data-testid="ref-x-range" type="range" min="-100" max="100" step="0.5" aria-label="参考图水平位置">
+            </div>
+            <div class="mini-field">
+              <div class="mini-top"><label for="refY">垂直位置 Y</label><span class="val"><input class="num" id="refY" data-ref="y" data-testid="ref-y" type="number" step="0.5" min="-100" max="100" inputmode="decimal"><span class="unit">%</span></span></div>
+              <input class="range" data-ref-range="y" data-testid="ref-y-range" type="range" min="-100" max="100" step="0.5" aria-label="参考图垂直位置">
+            </div>
+            <div class="mini-field">
+              <div class="mini-top"><label for="refScale">缩放</label><span class="val"><input class="num" id="refScale" data-ref="scale" data-testid="ref-scale" type="number" step="1" min="10" max="400" inputmode="decimal"><span class="unit">%</span></span></div>
+              <input class="range" data-ref-range="scale" data-testid="ref-scale-range" type="range" min="10" max="400" step="1" aria-label="参考图缩放">
+            </div>
+            <div class="mini-field">
+              <div class="mini-top"><label for="refRotation">旋转</label><span class="val"><input class="num" id="refRotation" data-ref="rotation" data-testid="ref-rotation" type="number" step="0.5" min="-180" max="180" inputmode="decimal"><span class="unit">°</span></span></div>
+              <input class="range" data-ref-range="rotation" data-testid="ref-rotation-range" type="range" min="-180" max="180" step="0.5" aria-label="参考图旋转">
+            </div>
+            <div class="mini-field wide">
+              <div class="mini-top"><label for="refOpacity">不透明度</label><span class="val"><input class="num" id="refOpacity" data-ref="opacity" data-testid="ref-opacity" type="number" step="1" min="0" max="100" inputmode="numeric"><span class="unit">%</span></span></div>
+              <input class="range" data-ref-range="opacity" data-testid="ref-opacity-range" type="range" min="0" max="100" step="1" aria-label="参考图不透明度">
+            </div>
+          </div>
+          <p class="ref-hint">在画板上拖动可移动底图；滚轮缩放（以光标为中心）；按住 Shift 拖动可旋转。底图始终位于印章下层，导出时自动排除。</p>
+        </div>
+        <input type="file" id="refFile" data-testid="input-ref-file" accept="image/*" hidden>
+      </section>
+
+      <section class="block cfg-block">
+        <div class="block-head"><h2>配置备份</h2><span class="en">CONFIG</span></div>
+        <p class="cfg-hint">把当前全部参数（不含参考底图）存成 JSON 文件，可在另一台电脑或浏览器导入继续编辑。</p>
+        <div class="cfg-actions">
+          <button class="mini-btn" id="btnImportCfg" data-testid="btn-import-config" type="button" title="从 JSON 配置文件恢复参数"><svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg>导入配置</button>
+          <button class="mini-btn" id="btnExportCfg" data-testid="btn-export-config" type="button" title="把当前参数导出为 JSON 配置文件"><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>导出配置</button>
+        </div>
+        <input type="file" id="cfgFile" data-testid="input-config-file" accept="application/json,.json" hidden>
+      </section>
+
+<div class="left-foot">所有尺寸以毫米（mm）计 · 参数与底图仅保存在本机浏览器 · 导出自动排除底图与辅助线<br>请仅用于已获授权的印章排版、校对与重绘</div>
+    </aside>
+
+    <!-- ================= STAGE ================= -->
+    <section class="stage-panel" data-testid="stage" aria-label="印章预览画板">
+      <div class="stage-top">
+        <div class="stage-title">
+          <span class="stage-dot" aria-hidden="true"></span>画板
+          <span class="stage-chip" id="stageChip">Ø 42.0 mm</span>
+        </div>
+        <div class="stage-tools">
+          <button class="tool-btn" id="btnUploadRef" data-testid="btn-upload-ref" type="button"><svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg>上传参考图</button>
+          <button class="tool-btn" id="btnFitRef" data-testid="btn-fit-ref" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-align"></use></svg>对齐参考图</button>
+          <span class="tool-sep" aria-hidden="true"></span>
+          <button class="tool-btn" id="btnGuides" data-testid="btn-toggle-guides" type="button" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-guides"></use></svg>辅助线</button>
+          <button class="tool-btn" id="btnGrid" data-testid="btn-toggle-grid" type="button" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg>网格</button>
+        </div>
+      </div>
+
+      <div class="board" id="board">
+        <div class="sheet" id="sheet" data-testid="sheet">
+          <div class="grid-layer" id="gridLayer"></div>
+          <img class="ref-img" id="refImg" alt="参考底图" draggable="false" hidden>
+          <canvas class="seal-canvas" id="sealCanvas" data-testid="seal-canvas" aria-label="公章预览"></canvas>
+          <svg class="guides-svg" id="guidesSvg" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+            <g id="guidesGroup" fill="none" stroke="#3e708f" stroke-width="1.1" opacity=".82">
+              <rect x="22" y="22" width="956" height="956" rx="6" stroke-dasharray="3 9" opacity=".42"/>
+              <circle id="guideOuter" cx="500" cy="500" r="450" stroke-dasharray="7 6"/>
+              <circle id="guideInner" cx="500" cy="500" r="430" stroke-dasharray="2 7" opacity=".5"/>
+              <circle id="guideArc" cx="500" cy="500" r="340" stroke-dasharray="2 7" opacity=".34"/>
+              <line x1="500" y1="22" x2="500" y2="978" stroke-dasharray="2 8" opacity=".5"/>
+              <line x1="22" y1="500" x2="978" y2="500" stroke-dasharray="2 8" opacity=".5"/>
+              <path d="M500 486v28M486 500h28" stroke-width="1.4" opacity=".9"/>
+              <circle cx="500" cy="500" r="2.6" fill="#3e708f" stroke="none" opacity=".9"/>
+              <text id="guideLabel" x="954" y="972" text-anchor="end" font-family="Consolas, 'Cascadia Mono', monospace" font-size="17" letter-spacing=".06em" fill="#3e708f" stroke="none" opacity=".85">Ø 42.0 mm</text>
+              <text x="46" y="972" font-family="Consolas, 'Cascadia Mono', monospace" font-size="15" letter-spacing=".08em" fill="#3e708f" stroke="none" opacity=".62">REF ALIGN · 圆心 / 外环</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="stage-foot">
+        <span class="stage-status"><i class="status-dot" id="stageDot" aria-hidden="true"></i><span id="stageStatus" data-testid="stage-status">未加载参考图 · 可直接编辑印章</span></span>
+        <span class="foot-right">拖动底图移动 · 滚轮缩放 · Shift + 拖动旋转</span>
+      </div>
+    </section>
+
+    <!-- ================= RIGHT PANEL ================= -->
+    <aside class="panel right-panel" data-testid="right-panel" aria-label="参数调节">
+      <div class="rhead">
+        <div>
+          <h2>参数调节</h2>
+          <p>PARAMETERS · 所有改动实时预览</p>
+        </div>
+        <span class="rhead-badge">mm</span>
+      </div>
+				<nav class="sec-nav" id="secNav" aria-label="参数分区">
+					<button type="button" data-target="sec-arc" class="active" title="环形文字">环形</button>
+					<button type="button" data-target="sec-bottom" title="底部文字">底部</button>
+					<button type="button" data-target="sec-extra" title="附文 · 编号">附文</button>
+					<button type="button" data-target="sec-core" title="环 · 星 · 色">环星色</button>
+					<button type="button" data-target="sec-age" title="做旧质感">做旧</button>
+				</nav>
+      <div id="sections"></div>
+      <div class="export-cta">
+        <div><strong>调校完成？</strong><span>导出高清透明 PNG，可直接插入文档</span></div>
+        <button class="btn btn-primary btn-sm" id="btnExport2" data-testid="cta-export" type="button"><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>导出</button>
+      </div>
+      <div class="right-foot">快捷键：Esc 关闭弹窗 · 参考图支持 Ctrl + V 粘贴</div>
+    </aside>
+  </main>
+</div>
+
+<!-- Drop overlay -->
+<div class="drop-overlay" id="dropOverlay" aria-hidden="true">
+  <div class="drop-card">
+    <svg class="icon" aria-hidden="true"><use href="#i-image"></use></svg>
+    <strong>释放以载入参考图</strong>
+    <span>图片将作为描摹底图，自动对齐到画板外环</span>
+  </div>
+</div>
+
+<!-- Export modal -->
+<div class="modal-backdrop" id="exportModal" data-testid="export-modal" hidden>
+  <div class="modal export-modal" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
+    <button class="modal-x" id="exportClose" data-testid="export-close" type="button" title="关闭" aria-label="关闭导出弹窗"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+    <div class="modal-head">
+      <span class="eyebrow">EXPORT</span>
+      <h2 id="exportTitle">导出高清印章</h2>
+        <p>导出的 PNG 只包含印章本体，自动排除参考底图、辅助线与网格；透明底可直接叠放到合同、Word 或 PDF 中。如已开启做旧，印迹纹理也会一并导出，并与当前预览使用同一组纹理。</p>
+    </div>
+    <div class="export-body">
+      <div class="export-preview-col">
+        <div class="export-preview-wrap" id="exportPreviewWrap"><canvas id="exportPreview" data-testid="export-preview" width="900" height="900" aria-label="导出预览"></canvas></div>
+        <div class="export-preview-meta" id="exportMeta" data-testid="export-meta">2048 × 2048 px · 透明底</div>
+      </div>
+      <div class="export-controls">
+        <div class="opt-group">
+          <label>输出尺寸</label>
+          <div class="size-grid" id="exportSizes" data-testid="export-sizes"></div>
+        </div>
+        <div class="opt-group">
+          <label>背景</label>
+          <div class="seg" id="exportBg" role="group" aria-label="导出背景">
+            <button type="button" data-bg="transparent" class="active" data-testid="export-bg-transparent"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>透明底</button>
+            <button type="button" data-bg="white" data-testid="export-bg-white">白色底</button>
+          </div>
+        </div>
+        <div class="export-info">
+          <div class="info-cell"><em>物理尺寸</em><strong id="exportDimension">Ø 42.0 mm</strong></div>
+          <div class="info-cell"><em>有效分辨率</em><strong id="exportDpi">1239 DPI</strong></div>
+        </div>
+        <div class="filename-label">文件名</div>
+        <div class="filename" id="exportFilename" data-testid="export-filename"></div>
+        <div class="export-actions">
+          <button class="btn btn-primary" id="btnDownload" data-testid="btn-export-download" type="button"><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>下载 PNG</button>
+          <button class="btn btn-light" id="btnCopy" data-testid="btn-export-copy" type="button"><svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg>复制到剪贴板</button>
+        </div>
+        <p class="export-note">PNG 内已写入 DPI 信息，插入 Word 后物理尺寸即约 Ø42mm；如文档中显示偏大或偏小，可在 Word 里锁定纵横比后手动设置宽度。透明底叠加在深色背景上时颜色会显得偏暗，属正常现象。</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Reset confirm modal -->
+<div class="modal-backdrop" id="resetModal" data-testid="reset-modal" hidden>
+  <div class="modal confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="resetTitle" aria-describedby="resetDesc">
+    <button class="modal-x" id="resetClose" data-testid="reset-close" type="button" title="关闭" aria-label="关闭重置确认"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+    <div class="confirm-icon" aria-hidden="true"><svg class="icon"><use href="#i-reset"></use></svg></div>
+    <h2 id="resetTitle">恢复默认设置？</h2>
+    <p id="resetDesc">将回到默认模板「示例 · 合同章」，并清空当前的参考底图与所有调整；此操作无法撤销。</p>
+    <div class="confirm-actions">
+      <button class="btn btn-light" id="btnCancelReset" data-testid="btn-cancel-reset" type="button">取消</button>
+      <button class="btn btn-danger" id="btnConfirmReset" data-testid="btn-confirm-reset" type="button"><svg class="icon" aria-hidden="true"><use href="#i-reset"></use></svg>恢复默认</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><div style="padding:16px;text-align:center;background:#fff3cd;color:#664d03;font-family:sans-serif">本工具需要启用 JavaScript 才能绘制与导出公章。</div></noscript>
+
+<script>
+/* ============================================================
+   圆形公章制作器 · Seal Studio — core (constants / presets / layout / render / export)
+   ============================================================ */
+'use strict';
+
+const SEAL_D = 42;                 // fixed seal diameter (mm), all reference seals are 42mm
+const R_DESIGN = 450;              // outer ring radius in the 1000×1000 design canvas
+const U = (2 * R_DESIGN) / SEAL_D; // design units per millimetre = 21.428571
+const SHEET_MM = 1000 / U;         // physical width represented by the design canvas ≈ 46.667mm
+const PREVIEW_PX = 1200;
+const TILE_CAP = 96;
+
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const roundTo = (v, d = 2) => { const m = Math.pow(10, d); return Math.round(v * m) / m; };
+const mean = (a) => a.length ? a.reduce((s, v) => s + v, 0) / a.length : 0;
+const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const isBlankChar = (ch) => /^\s+$/.test(ch);
+
+/* ---------- fonts ---------- */
+const FONT_OPTIONS = [
+  { id: 'SimSun', name: '宋体 · SimSun（参考默认）' },
+  { id: 'STZhongsong', name: '华文中宋 · STZhongsong' },
+  { id: 'STSong', name: '华文宋体 · STSong' },
+  { id: 'Noto Serif SC', name: '思源宋体 · Noto Serif SC' },
+  { id: 'FangSong', name: '仿宋 · FangSong' },
+  { id: 'KaiTi', name: '楷体 · KaiTi' },
+  { id: 'SimHei', name: '黑体 · SimHei' },
+  { id: 'Microsoft YaHei', name: '微软雅黑 · Microsoft YaHei' },
+  { id: 'Noto Sans SC', name: '思源黑体 · Noto Sans SC' },
+];
+const CODE_FONT_OPTIONS = [
+  { id: 'SimSun', name: '宋体 · SimSun（默认）' },
+  { id: 'STSong', name: '华文宋体 · STSong' },
+  { id: 'STZhongsong', name: '华文中宋 · STZhongsong' },
+  { id: 'Times New Roman', name: 'Times New Roman' },
+  { id: 'Consolas', name: '等宽 · Consolas' },
+];
+
+const FONT_STACK = (font) => `"${font}", ${(font === 'Consolas' || font === 'Times New Roman') ? 'monospace, serif' : 'serif'}`;
+
+/* ---------- numeric control definitions ---------- */
+const ROW_DEFS = {
+  arcFontSize: { label: '字号', min: 4, max: 16, step: 0.1, unit: 'mm', hint: '字号为字模大小（em）；SimSun 实际墨高约为字号的 90%。' },
+  arcWeight: { label: '笔画粗细', min: 0, max: 100, step: 1, unit: '', hint: '0 为常规细笔画；参考加粗章约 45–65，特粗可到 80 以上（不同字体观感略有差异）。' },
+  arcSpacing: { label: '文字间距', min: -1, max: 5, step: 0.05, unit: 'mm', hint: '相邻两字墨迹之间的空隙；负值让文字更紧凑。' },
+  arcWidth: { label: '字宽比例', min: 35, max: 160, step: 1, unit: '%', hint: '100% 为标准字宽；参考章多为 55–80% 的长宋窄字。' },
+  arcGap: { label: '距外环间距', min: 0, max: 8, step: 0.05, unit: 'mm', hint: '文字外缘到外环内缘的距离；调大后环形文字整体向内收，半径随之减小。' },
+
+  titleFontSize: { label: '字号', min: 2, max: 14, step: 0.1, unit: 'mm' },
+  titleWeight: { label: '笔画粗细', min: 0, max: 100, step: 1, unit: '' },
+  titleSpacing: { label: '文字间距', min: -1, max: 5, step: 0.05, unit: 'mm', hint: '相邻两字墨迹之间的空隙。' },
+  titleWidth: { label: '字宽比例', min: 35, max: 160, step: 1, unit: '%' },
+  titleY: { label: '垂直位置 Y', min: 0, max: 18, step: 0.1, unit: 'mm', hint: '以圆心为 0、向下为正；有编号时约 9–10mm，无编号时约 11–13mm。' },
+  titleX: { label: '水平位置 X', min: -10, max: 10, step: 0.1, unit: 'mm', hint: '向左为负、向右为正；默认 0 即水平居中。' },
+
+  subFontSize: { label: '字号', min: 2, max: 10, step: 0.1, unit: 'mm' },
+  subWeight: { label: '笔画粗细', min: 0, max: 100, step: 1, unit: '' },
+  subSpacing: { label: '文字间距', min: -1, max: 5, step: 0.05, unit: 'mm' },
+  subWidth: { label: '字宽比例', min: 35, max: 160, step: 1, unit: '%' },
+  subY: { label: '垂直位置 Y', min: 0, max: 18, step: 0.1, unit: 'mm', hint: '内圈附文墨心到圆心的距离（向下为正）。' },
+  subX: { label: '水平位置 X', min: -10, max: 10, step: 0.1, unit: 'mm' },
+
+  codeFontSize: { label: '字号', min: 1.5, max: 5, step: 0.1, unit: 'mm' },
+  codeWeight: { label: '笔画粗细', min: 0, max: 60, step: 1, unit: '', hint: '编号一般较细，参考值 10–20。' },
+  codeSpacing: { label: '文字间距', min: -0.5, max: 3, step: 0.05, unit: 'mm', hint: '数字之间的墨迹空隙；越小越紧凑。' },
+  codeRadius: { label: '弧形半径', min: 14, max: 20, step: 0.1, unit: 'mm', hint: '编号字心到圆心的距离；越大越贴近外环。' },
+
+  ringWidth: { label: '外环粗细', min: 0.4, max: 4, step: 0.05, unit: 'mm', hint: '圆环线条的宽度；参考值 1.0–1.3mm。' },
+  starSize: { label: '五角星大小', min: 2, max: 10, step: 0.05, unit: 'mm', hint: '五角星外接圆半径；参考值 5.7–6.8mm。' },
+  starX: { label: '五角星水平偏移', min: -6, max: 6, step: 0.1, unit: 'mm' },
+  starY: { label: '五角星垂直偏移', min: -8, max: 8, step: 0.1, unit: 'mm', hint: '向下为正；参考章星心多略高于圆心（约 -1.5–0.5mm）。' },
+
+  ageStrength: { label: '做旧强度', min: 0, max: 100, step: 1, unit: '%', hint: '总强度；0 等同关闭，100 为极重做旧。建议先用下方「轻微 / 标准 / 重度」定档，再用强度微调。' },
+  ageMottle: { label: '斑驳浓淡', min: 0, max: 100, step: 1, unit: '%', hint: '印泥浓淡不均的大片深浅变化；越大越像蘸墨不匀、局部发虚。' },
+  ageGrain: { label: '颗粒质感', min: 0, max: 100, step: 1, unit: '%', hint: '印面细颗粒与纸纹感；越大颗粒越明显，放大看仍保留细节。' },
+  ageDropout: { label: '缺墨飞白', min: 0, max: 100, step: 1, unit: '%', hint: '针孔、漏白与成片飞白；越大缺墨越明显，重了会局部断笔。' },
+  ageRough: { label: '边缘毛糙', min: 0, max: 100, step: 1, unit: '%', hint: '字口与外环边缘的毛糙、缺口与轻微洇散；越大边缘越不规则。' },
+};
+
+const COLOR_SWATCHES = [
+  { hex: '#D03245', name: '印泥红（参考中位）' },
+  { hex: '#C8263A', name: '深朱红' },
+  { hex: '#CD2337', name: '正红' },
+  { hex: '#DC6573', name: '淡印泥' },
+  { hex: '#B22232', name: '枣红' },
+];
+
+/* ---------- base state (all values are physical mm unless noted) ---------- */
+const BASE_STATE = {
+  preset: '',
+  company: '', title: '', subline: '', showSub: false, code: '', showCode: false,
+  arcFont: 'SimSun', arcFontSize: 8.0, arcWeight: 55, arcSpacing: 0.9, arcWidth: 60, arcGap: 1.5,
+  titleFont: 'SimSun', titleFontSize: 7.9, titleWeight: 55, titleSpacing: 0.75, titleWidth: 60, titleX: 0, titleY: 9.6,
+  subFontSize: 5.0, subWeight: 20, subSpacing: 1.6, subWidth: 84, subX: 0, subY: 7.5,
+  codeFont: 'SimSun', codeFontSize: 2.9, codeWeight: 15, codeSpacing: 1.0, codeRadius: 17.7,
+  ringWidth: 1.45, starSize: 6.15, starX: 0, starY: 0, color: '#D03245',
+  ageEnabled: false, ageStrength: 58, ageMottle: 50, ageGrain: 48, ageDropout: 30, ageRough: 42, ageSeed: 2026,
+};
+
+/* ---------- presets: target measurements derived from the workspace references ---------- */
+const PRESET_SPECS = [
+  {
+    id: 'gongzhang-nobottom', name: '示例·无底文', desc: '长宋·带编号',
+    company: '宁波示例纺织品有限公司', title: '', code: '3300000000002', showCode: true,
+    ring: 1.15, star: 6.1, starY: 0.3,
+    companyTarget: { inkH: 7.6, widthPct: 62, radiusMm: 14.3, spanDeg: 254.5, weight: 50 },
+    rows: [],
+    number: { text: '3300000000002', inkH: 2.0, radiusMm: 17.5, spanDeg: 78, weight: 15 },
+  },
+  {
+    id: 'hetong-zhuanyong', name: '示例·合同章', desc: '单行·带编号',
+    company: '宁波示例纺织品有限公司', title: '合同专用章', code: '3300000000001', showCode: true,
+    ring: 1.15, star: 6.0, starY: -1.3,
+    companyTarget: { inkH: 7.4, widthPct: 55, radiusMm: 14.3, spanDeg: 200, weight: 58 },
+    rows: [{ kind: 'title', text: '合同专用章', inkH: 7.6, widthPct: 58, targetWidth: 26.2, yCenter: 9.6, weight: 58 }],
+    number: { text: '3300000000001', inkH: 2.0, radiusMm: 17.7, spanDeg: 70, weight: 15 },
+  },
+  {
+    id: 'shuanghang-fuwen', name: '华彩·双行章', desc: '附文·带编号',
+    company: '浙江华彩印染有限公司', title: '合同专用章', subline: '印染加工', showSub: true,
+    code: '3300000000003', showCode: true,
+    ring: 1.10, star: 5.8, starY: -0.6,
+    companyTarget: { inkH: 6.4, widthPct: 80, radiusMm: 15.4, spanDeg: 217, weight: 25 },
+    rows: [
+      { kind: 'sub', text: '印染加工', inkH: 4.6, widthPct: 82, targetWidth: 20.4, yCenter: 7.6, weight: 20 },
+      { kind: 'title', text: '合同专用章', inkH: 4.5, widthPct: 82, targetWidth: 20.0, yCenter: 13.1, weight: 20 },
+    ],
+    number: { text: '3300000000003', inkH: 2.0, radiusMm: 18.0, spanDeg: 68, weight: 12 },
+  },
+  {
+    id: 'shouhuo-zhuanyong', name: '海尚·收货章', desc: '厚底文·无编号',
+    company: '宁波海尚进出口贸易有限公司', title: '收货专用章', code: '', showCode: false,
+    ring: 1.15, star: 6.3, starY: 0,
+    companyTarget: { inkH: 6.5, widthPct: 57, radiusMm: 15.3, spanDeg: 221.5, weight: 72 },
+    rows: [{ kind: 'title', text: '收货专用章', inkH: 5.0, widthPct: 72, targetWidth: 21.3, yCenter: 12.6, weight: 62 }],
+    number: null,
+  },
+  {
+    id: 'changming-gongzhang', name: '远瀛·长名章', desc: '14字·无底文',
+    company: '浙江远瀛纺织品进出口有限公司', title: '', code: '33000000000006', showCode: true,
+    ring: 1.00, star: 6.6, starY: 0,
+    companyTarget: { inkH: 6.9, widthPct: 64, radiusMm: 15.2, spanDeg: 264, weight: 42 },
+    rows: [],
+    number: { text: '33000000000006', inkH: 2.1, radiusMm: 17.9, spanDeg: 76, weight: 12 },
+  },
+  {
+    id: 'dazi-hetong', name: '星河·大字章', desc: '宽宋·无编号',
+    company: '星河先进纤维科技有限公司', title: '合同专用章', code: '', showCode: false,
+    ring: 1.05, star: 5.9, starY: 0,
+    companyTarget: { inkH: 4.9, widthPct: 95, radiusMm: 16.55, spanDeg: 215.5, weight: 42 },
+    rows: [{ kind: 'title', text: '合同专用章', inkH: 4.7, widthPct: 95, targetWidth: 27.5, yCenter: 11.1, weight: 38 }],
+    number: null,
+  },
+  {
+    id: 'yunbo-gongzhang', name: '云帆·无底文', desc: '大字长宋·编号',
+    company: '宁波云帆纺织品有限公司', title: '', code: '33000000000005', showCode: true,
+    ring: 1.20, star: 6.4, starY: -0.2,
+    companyTarget: { inkH: 7.9, widthPct: 64, radiusMm: 14.25, spanDeg: 254, weight: 55 },
+    rows: [],
+    number: { text: '33000000000005', inkH: 1.9, radiusMm: 17.6, spanDeg: 68, weight: 15 },
+  },
+  {
+    id: 'dexinghe-hetong', name: '德兴和·合同', desc: '10字·无编号',
+    company: '上海德兴和纺织有限公司', title: '合同专用章', code: '', showCode: false,
+    ring: 1.25, star: 5.9, starY: 0,
+    companyTarget: { inkH: 7.1, widthPct: 67, radiusMm: 14.7, spanDeg: 210, weight: 48 },
+    rows: [{ kind: 'title', text: '合同专用章', inkH: 7.2, widthPct: 66, targetWidth: 24.6, yCenter: 11.35, weight: 48 }],
+    number: null,
+  },
+  {
+    id: 'haishang-hetong', name: '海尚·合同章', desc: '13字·带编号',
+    company: '宁波海尚进出口贸易有限公司', title: '合同专用章', code: '3300000000004', showCode: true,
+    ring: 0.95, star: 6.6, starY: -0.15,
+    companyTarget: { inkH: 7.5, widthPct: 58, radiusMm: 15.1, spanDeg: 220, weight: 42 },
+    rows: [{ kind: 'title', text: '合同专用章', inkH: 7.4, widthPct: 60, targetWidth: 24.9, yCenter: 10.0, weight: 42 }],
+    number: { text: '3300000000004', inkH: 2.0, radiusMm: 17.8, spanDeg: 66, weight: 15 },
+  },
+];
+const DEFAULT_PRESET_ID = 'hetong-zhuanyong';
+
+/* ============================================================
+   Text metrics & glyph tiles
+   ============================================================ */
+const _measureCanvas = document.createElement('canvas');
+const _measureCtx = _measureCanvas.getContext('2d');
+const TILE_CACHE = new Map();
+
+function measureBase(font, ch) {
+  _measureCtx.font = `100px ${FONT_STACK(font)}`;
+  const m = _measureCtx.measureText(ch);
+  let inkL = -m.actualBoundingBoxLeft;
+  let inkR = m.actualBoundingBoxRight;
+  let asc = m.actualBoundingBoxAscent;
+  let desc = m.actualBoundingBoxDescent;
+  if (![inkL, inkR, asc, desc].every((v) => Number.isFinite(v))) {
+    inkL = 8; inkR = 88; asc = 80; desc = 10;
+  }
+  const inkW = Math.max(0, inkR - inkL);
+  const inkH = Math.max(0, asc + desc);
+  return { inkW, inkH, inkL, inkR, asc, desc };
+}
+
+function measureTextSet(font, text) {
+  const chars = Array.from(String(text).trim());
+  const inkW = [], inkH = [];
+  for (const ch of chars) {
+    if (isBlankChar(ch)) continue;
+    const m = measureBase(font, ch);
+    if (m.inkW > 0.01 && m.inkH > 0.01) { inkW.push(m.inkW); inkH.push(m.inkH); }
+  }
+  const n = chars.length;
+  if (!inkW.length) return { count: Math.max(1, n), avgH: 0.9, avgW: 0.87, maxH: 0.9 };
+  return {
+    count: Math.max(1, n),
+    avgH: mean(inkH) / 100,
+    avgW: mean(inkW) / 100,
+    maxH: Math.max(...inkH) / 100,
+  };
+}
+
+/* Render a single character into a white-on-transparent alpha tile, then apply
+   horizontal condensation. The tile is cached independently of the seal colour. */
+function glyphFor(ch, style, ppmCap = 48) {
+  const ppm = Math.min(ppmCap || 48, 1100 / Math.max(style.size, 1));
+  const key = [style.font, style.size.toFixed(3), style.weight.toFixed(1), style.sx.toFixed(3), ch, ppm.toFixed(1)].join('|');
+  const hit = TILE_CACHE.get(key);
+  if (hit) return hit;
+
+  if (isBlankChar(ch)) {
+    const g = { blank: true, ch, tile: null, ppm, inkW: style.size * 0.45 * style.sx, inkH: 0, wPx: 0, hPx: 0 };
+    TILE_CACHE.set(key, g);
+    return g;
+  }
+
+  const emPx = style.size * ppm;
+  _measureCtx.font = `${emPx}px ${FONT_STACK(style.font)}`;
+  const m = _measureCtx.measureText(ch);
+  let inkL = -m.actualBoundingBoxLeft;
+  let inkR = m.actualBoundingBoxRight;
+  let asc = m.actualBoundingBoxAscent;
+  let desc = m.actualBoundingBoxDescent;
+  if (![inkL, inkR, asc, desc].every((v) => Number.isFinite(v))) {
+    inkL = emPx * 0.08; inkR = emPx * 0.88; asc = emPx * 0.8; desc = emPx * 0.1;
+  }
+  const inkWpx = Math.max(1, inkR - inkL);
+  const inkHpx = Math.max(1, asc + desc);
+  const swPx = 0.00064 * style.size * style.weight * ppm; // stroke width in tile px
+  const pad = 4;
+  const natW = Math.max(4, Math.ceil(inkWpx + swPx + pad * 2));
+  const natH = Math.max(4, Math.ceil(inkHpx + swPx + pad * 2));
+
+  const nat = document.createElement('canvas');
+  nat.width = natW; nat.height = natH;
+  const nctx = nat.getContext('2d');
+  nctx.font = `${emPx}px ${FONT_STACK(style.font)}`;
+  nctx.textAlign = 'left';
+  nctx.textBaseline = 'alphabetic';
+  nctx.fillStyle = '#ffffff';
+  nctx.strokeStyle = '#ffffff';
+  nctx.lineJoin = 'round';
+  nctx.lineCap = 'round';
+  if (swPx > 0.1) nctx.lineWidth = swPx;
+  const x0 = pad + swPx / 2 - inkL;
+  const y0 = pad + swPx / 2 + asc;
+  if (swPx > 0.1) nctx.strokeText(ch, x0, y0);
+  nctx.fillText(ch, x0, y0);
+
+  const outW = Math.max(1, Math.round(natW * style.sx));
+  const tile = document.createElement('canvas');
+  tile.width = outW; tile.height = natH;
+  const tctx = tile.getContext('2d');
+  tctx.imageSmoothingEnabled = true;
+  tctx.imageSmoothingQuality = 'high';
+  tctx.drawImage(nat, 0, 0, outW, natH);
+
+  const g = {
+    blank: false, ch, tile, ppm,
+    wPx: outW, hPx: natH,
+    inkW: (inkWpx + swPx) * style.sx / ppm,
+    inkH: (inkHpx + swPx) / ppm,
+  };
+  if (TILE_CACHE.size > TILE_CAP) TILE_CACHE.clear();
+  TILE_CACHE.set(key, g);
+  return g;
+}
+
+/* ============================================================
+   Presets → concrete state
+   ============================================================ */
+function roundField(key, value) {
+  const d = ROW_DEFS[key];
+  if (!d) return value;
+  const v = Math.round(value / d.step) * d.step;
+  return roundTo(clamp(v, d.min, d.max), 4);
+}
+
+function buildPresetState(spec) {
+  const state = Object.assign({}, BASE_STATE);
+  state.preset = spec.id;
+  state.company = spec.company || '';
+  state.title = spec.title || '';
+  state.subline = spec.subline || '';
+  state.showSub = !!spec.showSub;
+  state.code = spec.number ? spec.number.text : '';
+  state.showCode = !!spec.showCode && !!spec.number;
+  state.ringWidth = roundField('ringWidth', spec.ring);
+  state.starSize = roundField('starSize', spec.star);
+  state.starX = 0; state.starY = roundField('starY', spec.starY || 0);
+  state.color = '#D03245';
+  state.arcFont = 'SimSun';
+  state.titleFont = 'SimSun';
+  state.codeFont = 'SimSun';
+  const ringInner = 21 - state.ringWidth;
+
+  if (spec.companyTarget && spec.company) {
+    const c = spec.companyTarget;
+    const m = measureTextSet(state.arcFont, spec.company);
+    const targetInkW = (c.widthPct / 100) * c.inkH;
+    const em = c.inkH / (m.avgH + 0.00064 * c.weight);
+    const sw = 0.00064 * em * c.weight;
+    const sx = targetInkW / (m.avgW * em + sw);
+    const pitch = (c.spanDeg * Math.PI / 180 * c.radiusMm) / Math.max(1, m.count - 1);
+    const spacing = pitch - targetInkW;
+    const maxH = m.maxH * em + sw;
+    state.arcFontSize = roundField('arcFontSize', em);
+    state.arcWeight = roundField('arcWeight', c.weight);
+    state.arcWidth = roundField('arcWidth', sx * 100);
+    state.arcSpacing = roundField('arcSpacing', spacing);
+    state.arcGap = roundField('arcGap', clamp(ringInner - c.radiusMm - maxH / 2, 0, 8));
+  }
+
+  for (const r of (spec.rows || [])) {
+    const m = measureTextSet(state.titleFont, r.text);
+    const targetInkW = (r.widthPct / 100) * r.inkH;
+    const em = r.inkH / (m.avgH + 0.00064 * r.weight);
+    const sw = 0.00064 * em * r.weight;
+    const sx = targetInkW / (m.avgW * em + sw);
+    const spacing = m.count > 1 ? (r.targetWidth - m.count * targetInkW) / (m.count - 1) : 0;
+    if (r.kind === 'sub') {
+      state.subline = r.text;
+      state.showSub = true;
+      state.subFontSize = roundField('subFontSize', em);
+      state.subWeight = roundField('subWeight', r.weight);
+      state.subSpacing = roundField('subSpacing', spacing);
+      state.subWidth = roundField('subWidth', sx * 100);
+      state.subY = roundField('subY', r.yCenter);
+      state.subX = 0;
+    } else {
+      state.title = r.text;
+      state.titleFontSize = roundField('titleFontSize', em);
+      state.titleWeight = roundField('titleWeight', r.weight);
+      state.titleSpacing = roundField('titleSpacing', spacing);
+      state.titleWidth = roundField('titleWidth', sx * 100);
+      state.titleY = roundField('titleY', r.yCenter);
+      state.titleX = 0;
+    }
+  }
+
+  if (spec.number) {
+    const num = spec.number;
+    const m = measureTextSet(state.codeFont, num.text);
+    const em = num.inkH / (m.avgH + 0.00064 * num.weight);
+    const sw = 0.00064 * em * num.weight;
+    const totalInk = (num.spanDeg * Math.PI / 180) * num.radiusMm;
+    const totalInkW = m.avgW * em * m.count + sw * m.count;
+    const spacing = m.count > 1 ? (totalInk - totalInkW) / (m.count - 1) : 0;
+    state.codeFontSize = roundField('codeFontSize', em);
+    state.codeWeight = roundField('codeWeight', num.weight);
+    state.codeSpacing = roundField('codeSpacing', spacing);
+    state.codeRadius = roundField('codeRadius', num.radiusMm);
+  }
+  return state;
+}
+
+const PRESETS = PRESET_SPECS.map((spec) => ({ spec, state: buildPresetState(spec) }));
+const DEFAULT_STATE = PRESETS.find((p) => p.spec.id === DEFAULT_PRESET_ID).state;
+
+/* ============================================================
+   OBB helpers for collision warnings (all in mm)
+   ============================================================ */
+function makeOBB(cx, cy, hw, hh, rot) {
+  const c = Math.cos(rot), s = Math.sin(rot);
+  return { cx, cy, hw, hh, rot, ux: { x: c, y: s }, uy: { x: -s, y: c } };
+}
+function obbCorners(o) {
+  const out = [];
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+    out.push({
+      x: o.cx + o.ux.x * o.hw * sx + o.uy.x * o.hh * sy,
+      y: o.cy + o.ux.y * o.hw * sx + o.uy.y * o.hh * sy,
+    });
+  }
+  return out;
+}
+function obbPenetration(a, b) {
+  const axes = [a.ux, a.uy, b.ux, b.uy];
+  const dx = b.cx - a.cx, dy = b.cy - a.cy;
+  let minPen = Infinity;
+  for (const ax of axes) {
+    const dist = Math.abs(dx * ax.x + dy * ax.y);
+    const ra = Math.abs(a.hw * (a.ux.x * ax.x + a.ux.y * ax.y)) + Math.abs(a.hh * (a.uy.x * ax.x + a.uy.y * ax.y));
+    const rb = Math.abs(b.hw * (b.ux.x * ax.x + b.ux.y * ax.y)) + Math.abs(b.hh * (b.uy.x * ax.x + b.uy.y * ax.y));
+    const pen = ra + rb - dist;
+    if (pen <= 0) return 0;
+    if (pen < minPen) minPen = pen;
+  }
+  return minPen === Infinity ? 0 : minPen;
+}
+function maxPenetration(listA, listB) {
+  let m = 0;
+  for (const a of listA) for (const b of listB) {
+    const p = obbPenetration(a, b);
+    if (p > m) m = p;
+  }
+  return m;
+}
+function obbAABB(o) {
+  const cs = obbCorners(o);
+  return {
+    minX: Math.min(...cs.map((c) => c.x)), maxX: Math.max(...cs.map((c) => c.x)),
+    minY: Math.min(...cs.map((c) => c.y)), maxY: Math.max(...cs.map((c) => c.y)),
+  };
+}
+function aabbDepth(a, b) {
+  const dx = Math.min(a.maxX, b.maxX) - Math.max(a.minX, b.minX);
+  const dy = Math.min(a.maxY, b.maxY) - Math.max(a.minY, b.minY);
+  return (dx > 0 && dy > 0) ? Math.min(dx, dy) : 0;
+}
+function maxCornerRadius(o) {
+  return Math.max(...obbCorners(o).map((c) => Math.hypot(c.x, c.y)));
+}
+
+/* Exact convex-polygon vs OBB penetration (SAT), in mm.  The star is
+   star-shaped around its centre, so fanning it into 10 triangles from the
+   centre covers it exactly.  This avoids the corner false-positives that a
+   plain AABB check produces when arc text sits near the star's upper arms. */
+function obbPolyPenetration(o, poly) {
+  const axes = [];
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i], b = poly[(i + 1) % poly.length];
+    const ex = b.x - a.x, ey = b.y - a.y;
+    const len = Math.hypot(ex, ey);
+    if (len < 1e-9) continue;
+    axes.push({ x: -ey / len, y: ex / len });
+  }
+  axes.push(o.ux, o.uy);
+  let minPen = Infinity;
+  for (const ax of axes) {
+    let pmin = Infinity, pmax = -Infinity;
+    for (const p of poly) {
+      const d = p.x * ax.x + p.y * ax.y;
+      if (d < pmin) pmin = d;
+      if (d > pmax) pmax = d;
+    }
+    const c = o.cx * ax.x + o.cy * ax.y;
+    const r = Math.abs(o.hw * (o.ux.x * ax.x + o.ux.y * ax.y)) + Math.abs(o.hh * (o.uy.x * ax.x + o.uy.y * ax.y));
+    const pen = Math.min(pmax, c + r) - Math.max(pmin, c - r);
+    if (pen <= 0) return 0;
+    if (pen < minPen) minPen = pen;
+  }
+  return minPen === Infinity ? 0 : minPen;
+}
+
+function starTriangles(layout) {
+  const s = layout.star;
+  const pts = [];
+  for (let i = 0; i < 10; i++) {
+    const a = (-90 + i * 36) * Math.PI / 180;
+    const r = i % 2 === 0 ? s.rMm : s.rMm * 0.382;
+    pts.push({ x: s.xMm + r * Math.cos(a), y: s.yMm + r * Math.sin(a) });
+  }
+  const c = { x: s.xMm, y: s.yMm };
+  const tris = [];
+  for (let i = 0; i < 10; i++) tris.push([c, pts[i], pts[(i + 1) % 10]]);
+  return tris;
+}
+
+function maxStarPenetration(obbs, tris) {
+  let m = 0;
+  for (const o of obbs) {
+    for (const t of tris) {
+      const p = obbPolyPenetration(o, t);
+      if (p > m) m = p;
+    }
+  }
+  return m;
+}
+
+/* ============================================================
+   Layout engine
+   ============================================================ */
+function buildLayout(st, opts = {}) {
+  const ppmCap = opts.ppm || 48;
+  const ringInner = 21 - st.ringWidth;
+  const layout = {
+    st, color: st.color, ringInner,
+    star: { xMm: st.starX, yMm: st.starY, rMm: st.starSize },
+    company: null, rows: [], code: null,
+    warn: { arc: [], bottom: [], code: [], core: [] },
+    meta: { arc: '', bottom: '', sub: '', code: '', core: '' },
+  };
+
+  /* ---- ring company name ---- */
+  const coText = String(st.company || '').trim();
+  if (coText) {
+    const style = { font: st.arcFont, size: st.arcFontSize, weight: st.arcWeight, sx: st.arcWidth / 100 };
+    const chars = Array.from(coText);
+    /* glyphFor() returns a cached, shared descriptor: clone it before placement
+       mutates angle/position/obb fields (repeated chars must stay independent). */
+    const glyphs = chars.map((ch) => Object.assign({}, glyphFor(ch, style, ppmCap)));
+    const real = glyphs.filter((g) => !g.blank);
+    if (real.length) {
+      const inkHmax = Math.max(...real.map((g) => g.inkH));
+      const radiusMm = ringInner - st.arcGap - inkHmax / 2;
+      let centerSpanMm = 0;
+      for (let i = 0; i < glyphs.length - 1; i++) {
+        centerSpanMm += (glyphs[i].inkW + glyphs[i + 1].inkW) / 2 + st.arcSpacing;
+      }
+      const safeR = Math.max(0.2, radiusMm);
+      const centerSpanDeg = (centerSpanMm / safeR) * 180 / Math.PI;
+      let cursor = 0;
+      for (let i = 0; i < glyphs.length; i++) {
+        if (i > 0) cursor += (glyphs[i - 1].inkW + glyphs[i].inkW) / 2 + st.arcSpacing;
+        const angle = 270 - centerSpanDeg / 2 + (cursor / safeR) * 180 / Math.PI;
+        const rad = angle * Math.PI / 180;
+        const g = glyphs[i];
+        g.angle = angle;
+        g.mx = radiusMm * Math.cos(rad);
+        g.my = radiusMm * Math.sin(rad);
+        g.rot = (angle - 270) * Math.PI / 180;
+        if (!g.blank) g.obb = makeOBB(g.mx, g.my, g.inkW / 2, g.inkH / 2, g.rot);
+      }
+      layout.company = {
+        text: coText, glyphs, real,
+        inkHmax, avgInkH: mean(real.map((g) => g.inkH)),
+        radiusMm, centerSpanDeg,
+        obbs: real.map((g) => g.obb),
+        oaabbs: real.map((g) => obbAABB(g.obb)),
+      };
+    }
+  }
+
+  /* ---- horizontal rows (subline + title) ---- */
+  const buildRow = (kind, text) => {
+    const raw = String(text || '').trim();
+    if (!raw) return null;
+    const isSub = kind === 'sub';
+    const style = {
+      font: st.titleFont,
+      size: isSub ? st.subFontSize : st.titleFontSize,
+      weight: isSub ? st.subWeight : st.titleWeight,
+      sx: (isSub ? st.subWidth : st.titleWidth) / 100,
+    };
+    const spacing = isSub ? st.subSpacing : st.titleSpacing;
+    const xCenter = isSub ? st.subX : st.titleX;
+    const yCenter = isSub ? st.subY : st.titleY;
+    const chars = Array.from(raw);
+    const glyphs = chars.map((ch) => Object.assign({}, glyphFor(ch, style, ppmCap)));
+    const real = glyphs.filter((g) => !g.blank);
+    if (!real.length) return null;
+    const totalW = glyphs.reduce((s, g) => s + g.inkW, 0) + Math.max(0, glyphs.length - 1) * spacing;
+    const inkHmax = Math.max(...real.map((g) => g.inkH));
+    let x = xCenter - totalW / 2;
+    for (const g of glyphs) {
+      g.mx = x + g.inkW / 2;
+      g.my = yCenter;
+      g.rot = 0;
+      if (!g.blank) g.obb = makeOBB(g.mx, g.my, g.inkW / 2, g.inkH / 2, 0);
+      x += g.inkW + spacing;
+    }
+    return {
+      kind, text: raw, glyphs, real,
+      totalW, xCenter, yCenter, inkHmax, avgInkH: mean(real.map((g) => g.inkH)),
+      left: xCenter - totalW / 2, right: xCenter + totalW / 2,
+      top: yCenter - inkHmax / 2, bottom: yCenter + inkHmax / 2,
+      obbs: real.map((g) => g.obb),
+      oaabbs: real.map((g) => obbAABB(g.obb)),
+    };
+  };
+  if (st.showSub && String(st.subline || '').trim()) {
+    const r = buildRow('sub', st.subline);
+    if (r) layout.rows.push(r);
+  }
+  if (String(st.title || '').trim()) {
+    const r = buildRow('title', st.title);
+    if (r) layout.rows.push(r);
+  }
+
+  /* ---- bottom arc number ---- */
+  const codeText = String(st.code || '').trim();
+  if (st.showCode && codeText) {
+    const style = { font: st.codeFont, size: st.codeFontSize, weight: st.codeWeight, sx: 1 };
+    const chars = Array.from(codeText);
+    const glyphs = chars.map((ch) => Object.assign({}, glyphFor(ch, style, ppmCap)));
+    const real = glyphs.filter((g) => !g.blank);
+    if (real.length) {
+      const radiusMm = st.codeRadius;
+      const inkHmax = Math.max(...real.map((g) => g.inkH));
+      let centerSpanMm = 0;
+      for (let i = 0; i < glyphs.length - 1; i++) {
+        centerSpanMm += (glyphs[i].inkW + glyphs[i + 1].inkW) / 2 + st.codeSpacing;
+      }
+      const safeR = Math.max(0.2, radiusMm);
+      const centerSpanDeg = (centerSpanMm / safeR) * 180 / Math.PI;
+      let cursor = 0;
+      for (let i = 0; i < glyphs.length; i++) {
+        if (i > 0) cursor += (glyphs[i - 1].inkW + glyphs[i].inkW) / 2 + st.codeSpacing;
+        const angle = 90 + centerSpanDeg / 2 - (cursor / safeR) * 180 / Math.PI;
+        const rad = angle * Math.PI / 180;
+        const g = glyphs[i];
+        g.angle = angle;
+        g.mx = radiusMm * Math.cos(rad);
+        g.my = radiusMm * Math.sin(rad);
+        g.rot = (angle - 90) * Math.PI / 180;
+        if (!g.blank) g.obb = makeOBB(g.mx, g.my, g.inkW / 2, g.inkH / 2, g.rot);
+      }
+      const first = real[0], last = real[real.length - 1];
+      const firstHalf = (first.inkW / 2) / safeR * 180 / Math.PI;
+      const lastHalf = (last.inkW / 2) / safeR * 180 / Math.PI;
+      const inkSpanDeg = (centerSpanDeg + firstHalf + lastHalf);
+      layout.code = {
+        text: codeText, glyphs, real, radiusMm, inkHmax,
+        avgInkH: mean(real.map((g) => g.inkH)),
+        centerSpanDeg, inkSpanDeg,
+        obbs: real.map((g) => g.obb),
+        oaabbs: real.map((g) => obbAABB(g.obb)),
+      };
+    }
+  }
+
+  analyzeLayout(layout);
+  return layout;
+}
+
+function starBox(layout) {
+  const s = layout.star;
+  const xHalf = 0.951 * s.rMm; // widest upper arms
+  return {
+    minX: s.xMm - xHalf, maxX: s.xMm + xHalf,
+    minY: s.yMm - s.rMm,
+    maxY: s.yMm + 0.809 * s.rMm,
+  };
+}
+
+function analyzeLayout(layout) {
+  const st = layout.st;
+  const { ringInner, warn, meta } = layout;
+  const add = (arr, msg) => { if (!arr.includes(msg)) arr.push(msg); };
+  const fmt = (v, d = 1) => Number(v).toFixed(d).replace(/\.0+$/, '');
+  const co = layout.company;
+  const rows = layout.rows;
+  const sub = rows.find((r) => r.kind === 'sub') || null;
+  const title = rows.find((r) => r.kind === 'title') || null;
+  const code = layout.code;
+  const sbox = starBox(layout);
+  const starTris = starTriangles(layout);
+  const rowOBBs = rows.flatMap((r) => r.obbs);
+  const rowAABBs = rows.flatMap((r) => r.oaabbs);
+  const pen = {
+    arcStar: co ? maxStarPenetration(co.obbs, starTris) : 0,
+    rowStar: maxStarPenetration(rowOBBs, starTris),
+    codeStar: code ? maxStarPenetration(code.obbs, starTris) : 0,
+    arcRow: co ? maxPenetration(co.obbs, rowOBBs) : 0,
+    arcCode: co && code ? maxPenetration(co.obbs, code.obbs) : 0,
+    rowCode: code ? maxPenetration(rowOBBs, code.obbs) : 0,
+    subTitle: sub && title ? maxPenetration(sub.obbs, title.obbs) : 0,
+  };
+  layout.pen = pen;
+
+  /* --- arc --- */
+  if (co) {
+    if (co.radiusMm < 2.5) add(warn.arc, '环形文字半径过小，已靠近圆心，请减小「距外环间距」');
+    if (co.obbs.some((o) => maxCornerRadius(o) > ringInner + 0.05)) add(warn.arc, '环形文字已压到外环，请增大「距外环间距」或减小字号');
+    if (co.centerSpanDeg > 330) add(warn.arc, '环形文字弧跨超过 330°，首尾过近，建议减小字号或字距');
+    if (pen.arcStar > 0.35) add(warn.arc, '环形文字与五角星过近，请减小「距外环间距」');
+    if (maxPenetration(co.obbs, rowOBBs) > 0.8) add(warn.arc, '环形文字与底部文字相交，请减小字号/字距或调整底部文字位置');
+    if (code && maxPenetration(co.obbs, code.obbs) > 0.8) add(warn.arc, '环形文字与底部编号相交，请减小字号/字距或调整编号半径');
+    meta.arc = `墨高约 ${fmt(co.avgInkH)} mm · 弧跨 ${fmt(co.centerSpanDeg, 0)}° · 字心半径 ${fmt(co.radiusMm)} mm · 距外环 ${fmt(st.arcGap)} mm`;
+  } else {
+    meta.arc = '未填写公司名称，不显示环形文字';
+  }
+
+  /* --- rows --- */
+  if (sub && title) {
+    if (maxPenetration(sub.obbs, title.obbs) > 0.5) add(warn.bottom, '内圈附文与底部文字重叠，请调整上下位置或字号');
+  }
+  if (rows.length) {
+    if (rowOBBs.some((o) => maxCornerRadius(o) > ringInner - 0.15)) add(warn.bottom, '底部文字超出外环，请减小字号/字距或上移');
+    if (pen.rowStar > 0.35) add(warn.bottom, '底部文字与五角星过近，请下移或减小字号');
+    /* Code digits sit on a curve: their end glyphs are rotated and their OBBs
+       overstate the ink, so allow a slightly larger OBB overlap before warning. */
+    if (code && maxPenetration(rowOBBs, code.obbs) > 1.5) add(warn.code, '底部文字与编号间距不足，请上移文字或减小编号半径');
+  }
+  meta.bottom = title
+    ? `墨高约 ${fmt(title.avgInkH)} mm · 总宽 ${fmt(title.totalW)} mm · 中心 y ${fmt(title.yCenter)} mm`
+    : (rows.length ? '' : '未填写底部文字，不显示水平底文');
+  meta.sub = sub
+    ? `墨高约 ${fmt(sub.avgInkH)} mm · 总宽 ${fmt(sub.totalW)} mm · 中心 y ${fmt(sub.yCenter)} mm`
+    : '内圈附文';
+
+  /* --- code --- */
+  if (code) {
+    if (code.obbs.some((o) => maxCornerRadius(o) > ringInner - 0.12)) add(warn.code, '编号已压到外环，请减小编号半径或字号');
+    if (code.inkSpanDeg > 160) add(warn.code, '编号弧跨超过 160°，建议减小字号或字距');
+    if (pen.codeStar > 0.35) add(warn.code, '编号与五角星过近，请增大编号半径');
+    const gapOuter = ringInner - (code.radiusMm + code.inkHmax / 2);
+    meta.code = `${Array.from(code.text).length} 位 · 弧跨 ${fmt(code.inkSpanDeg, 0)}° · 字心半径 ${fmt(code.radiusMm)} mm · 距环内缘 ${fmt(gapOuter)} mm`;
+  } else {
+    meta.code = '底部弧形编号';
+  }
+
+  /* --- core --- */
+  const starR = layout.star;
+  const starVerts = [];
+  for (let i = 0; i < 10; i++) {
+    const a = (-90 + i * 36) * Math.PI / 180;
+    const r = i % 2 === 0 ? starR.rMm : starR.rMm * 0.382;
+    starVerts.push({ x: starR.xMm + r * Math.cos(a), y: starR.yMm + r * Math.sin(a) });
+  }
+  const starMaxR = Math.max(...starVerts.map((p) => Math.hypot(p.x, p.y)));
+  if (starMaxR > ringInner - 0.7) add(warn.core, '五角星过大或偏移，已接近外环，请缩小五角星或调整偏移');
+  meta.core = `环内缘 ${fmt(ringInner)} mm · 星外接半径 ${fmt(st.starSize)} mm · 星心 (${fmt(st.starX, 2)}, ${fmt(st.starY, 2)}) mm`;
+}
+
+/* ============================================================
+   Rendering: draw a pure white mask, then tint the entire layer
+   ============================================================ */
+function drawGlyphOnLayer(ctx, g) {
+  if (g.blank || !g.tile) return;
+  const d = U / g.ppm;
+  const dw = g.wPx * d, dh = g.hPx * d;
+  ctx.save();
+  ctx.translate(500 + g.mx * U, 500 + g.my * U);
+  ctx.rotate(g.rot);
+  ctx.drawImage(g.tile, -dw / 2, -dh / 2, dw, dh);
+  ctx.restore();
+}
+
+function drawStarOnLayer(ctx, layout) {
+  const s = layout.star;
+  const cx = 500 + s.xMm * U;
+  const cy = 500 + s.yMm * U;
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = (-90 + i * 36) * Math.PI / 180;
+    const r = (i % 2 === 0 ? s.rMm : s.rMm * 0.382) * U;
+    const x = cx + r * Math.cos(a);
+    const y = cy + r * Math.sin(a);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.fill();
+}
+
+/* ============================================================
+   Aged ink texture (做旧)
+   Deterministic, physical-mm noise so the exact same stamp marks
+   appear in the preview, the export preview and the exported PNG.
+   ============================================================ */
+const AGE_GRID_DEFS = {
+  mottleLo: { n: 28, period: 64 },    // large ink patches (~2mm)
+  mottleMid: { n: 96, period: 48 },   // medium mottling (~0.5mm)
+  grain: { n: 512, period: 32 },      // fine paper grain (~0.06mm cells)
+  grainMid: { n: 192, period: 48 },   // secondary grain (~0.25mm)
+  edge: { n: 224, period: 38 },       // edge roughness (~0.17mm)
+  drop: { n: 256, period: 40 },       // missing-ink patches & pinholes
+};
+const _ageNoiseCache = new Map();
+
+function agePrng(seed) {
+  let a = (Number(seed) || 1) >>> 0;
+  return function () {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function getAgeNoise(seed) {
+  const key = String(seed);
+  let cached = _ageNoiseCache.get(key);
+  if (cached) return cached;
+  const rand = agePrng(seed);
+  const fields = {};
+  for (const name of Object.keys(AGE_GRID_DEFS)) {
+    const def = AGE_GRID_DEFS[name];
+    const g = new Float32Array(def.n * def.n);
+    for (let i = 0; i < g.length; i++) g[i] = rand();
+    fields[name] = { n: def.n, cell: def.period / def.n, g };
+  }
+  cached = { fields };
+  if (_ageNoiseCache.size >= 6) _ageNoiseCache.clear();
+  _ageNoiseCache.set(key, cached);
+  return cached;
+}
+
+/* bilinear, periodic value-noise sampler; x/y in mm */
+function ageSample(f, x, y) {
+  const n = f.n;
+  const u = x / f.cell;
+  const v = y / f.cell;
+  let u0 = Math.floor(u);
+  let v0 = Math.floor(v);
+  const fu = u - u0;
+  const fv = v - v0;
+  let x0 = u0 % n;
+  if (x0 < 0) x0 += n;
+  let y0 = v0 % n;
+  if (y0 < 0) y0 += n;
+  let x1 = x0 + 1;
+  if (x1 >= n) x1 = 0;
+  let y1 = y0 + 1;
+  if (y1 >= n) y1 = 0;
+  const g = f.g;
+  const a = g[y0 * n + x0];
+  const b = g[y0 * n + x1];
+  const c = g[y1 * n + x0];
+  const d = g[y1 * n + x1];
+  const top = a + (b - a) * fu;
+  const bot = c + (d - c) * fu;
+  return top + (bot - top) * fv;
+}
+
+const ageSmooth = (a, b, x) => {
+  const t = clamp((x - a) / (b - a), 0, 1);
+  return t * t * (3 - 2 * t);
+};
+
+/* low-res, slightly blurred coverage map of the current ink layer; used to
+   find the edge band so roughness only erodes edges, never the solid core. */
+function ageCoverageMap(srcCanvas, sizePx, spanMm) {
+  const n = 320;
+  const c = document.createElement('canvas');
+  c.width = n; c.height = n;
+  const cx = c.getContext('2d', { willReadFrequently: true });
+  try { cx.filter = `blur(${Math.max(1.4, 0.3 * n / spanMm).toFixed(2)}px)`; } catch (err) { /* ignore */ }
+  cx.drawImage(srcCanvas, 0, 0, n, n);
+  const d = cx.getImageData(0, 0, n, n).data;
+  const a = new Float32Array(n * n);
+  for (let i = 0; i < n * n; i++) a[i] = d[i * 4 + 3] / 255;
+  return { n, a, spanMm };
+}
+
+function ageCovSample(cov, x, y) {
+  const n = cov.n;
+  const u = clamp((x + cov.spanMm / 2) / cov.spanMm * n - 0.5, 0, n - 1.001);
+  const v = clamp((y + cov.spanMm / 2) / cov.spanMm * n - 0.5, 0, n - 1.001);
+  const x0 = Math.floor(u), y0 = Math.floor(v);
+  const fu = u - x0, fv = v - y0;
+  const a = cov.a[y0 * n + x0], b = cov.a[y0 * n + x0 + 1];
+  const c = cov.a[(y0 + 1) * n + x0], d = cov.a[(y0 + 1) * n + x0 + 1];
+  const top = a + (b - a) * fu;
+  const bot = c + (d - c) * fu;
+  return top + (bot - top) * fv;
+}
+
+function ageFactorMap(st) {
+  const S = clamp((Number(st.ageStrength) || 0) / 100, 0, 1);
+  return {
+    S,
+    mottle: S * clamp((Number(st.ageMottle) || 0) / 100, 0, 1),
+    grain: S * clamp((Number(st.ageGrain) || 0) / 100, 0, 1),
+    drop: S * clamp((Number(st.ageDropout) || 0) / 100, 0, 1),
+    rough: S * clamp((Number(st.ageRough) || 0) / 100, 0, 1),
+  };
+}
+
+function applyAgedInk(ctx, sizePx, layout, tight) {
+  const st = layout.st;
+  if (!st.ageEnabled) return;
+  const p = ageFactorMap(st);
+  if (p.S <= 0.001) return;
+  const nz = getAgeNoise(st.ageSeed);
+  const F = nz.fields;
+  const spanMm = tight ? SEAL_D : SHEET_MM;
+  const pxPerMm = sizePx / spanMm;
+  const half = sizePx / 2;
+  let cov = null;
+  if (p.rough > 0.001) {
+    try { cov = ageCoverageMap(ctx.canvas, sizePx, spanMm); } catch (err) { cov = null; }
+  }
+  let img;
+  try { img = ctx.getImageData(0, 0, sizePx, sizePx); } catch (err) { return; }
+  const d = img.data;
+  const mmX = new Float32Array(sizePx);
+  const mmY = new Float32Array(sizePx);
+  for (let i = 0; i < sizePx; i++) {
+    mmX[i] = (i + 0.5 - half) / pxPerMm;
+    mmY[i] = (i + 0.5 - half) / pxPerMm;
+  }
+  const dropTh = 0.952 - 0.48 * p.drop;
+  const dropHi = dropTh + 0.07;
+  const edgeAmp = 0.30 * p.rough;
+  const grainSpec = p.grain * 0.92;
+  const grainBase = p.grain * 0.16;
+  const roughGain = p.rough * 0.95;
+  const mottleGain = p.mottle * 1.85;
+  for (let y = 0; y < sizePx; y++) {
+    const yy = mmY[y];
+    let i = y * sizePx * 4;
+    for (let x = 0; x < sizePx; x++, i += 4) {
+      const a0 = d[i + 3];
+      if (a0 === 0) continue;
+      const xx = mmX[x];
+      /* --- ink density mottling --- */
+      const mRaw = 0.66 * ageSample(F.mottleLo, xx, yy) + 0.34 * ageSample(F.mottleMid, xx, yy);
+      const m = clamp((mRaw - 0.17) / 0.66, 0, 1);
+      /* pale/dry patches only where the mottle noise is low; most of the ink
+         stays at full density so the seal keeps its deep vermilion body. */
+      const pale = 1 - ageSmooth(0.08, 0.60, m);
+      let mul = 1 - mottleGain * pale;
+      /* --- paper grain & fine specks --- */
+      const gRaw = 0.6 * ageSample(F.grain, xx, yy) + 0.4 * ageSample(F.grainMid, xx, yy);
+      const g = clamp((gRaw - 0.22) / 0.58, 0, 1);
+      const speck = ageSmooth(0.68, 0.94, g);
+      mul *= 1 - (grainBase * g + grainSpec * speck);
+      /* --- missing ink: pinholes & pale patches --- */
+      if (p.drop > 0.001) {
+        const dropRaw = 0.55 * ageSample(F.drop, xx, yy) + 0.30 * mRaw + 0.15 * gRaw;
+        const pen = ageSmooth(dropTh, dropHi, dropRaw);
+        if (pen > 0) mul *= 1 - pen * 0.97;
+      }
+      /* --- rough, eroded edges (only inside the edge band) --- */
+      if (cov) {
+        const eRaw = ageSample(F.edge, xx, yy);
+        /* threshold sits low on the blurred coverage: only the outer rim of
+           each stroke is eaten, solid stroke bodies and thin glyph strokes
+           keep their full density instead of fading into pink. */
+        const t = 0.27 + edgeAmp * (eRaw * 2 - 1);
+        const keep = ageSmooth(t - 0.14, t + 0.14, ageCovSample(cov, xx, yy));
+        mul *= 1 - roughGain * (1 - keep);
+      }
+      if (mul < 0) mul = 0; else if (mul > 1) mul = 1;
+      const na = (a0 * mul) | 0;
+      d[i + 3] = na > 255 ? 255 : na;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+function drawSealLayer(ctx, sizePx, layout, opts = {}) {
+  const tight = !!opts.tight;
+  const k = tight ? sizePx / (2 * R_DESIGN) : sizePx / 1000;
+  const tx = tight ? sizePx / 2 - 500 * k : 0;
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, sizePx, sizePx);
+  ctx.setTransform(k, 0, 0, k, tx, tx);
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = '#ffffff';
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+
+  // outer ring (centreline radius)
+  ctx.lineWidth = layout.st.ringWidth * U;
+  ctx.beginPath();
+  ctx.arc(500, 500, (21 - layout.st.ringWidth / 2) * U, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // five-pointed star
+  drawStarOnLayer(ctx, layout);
+
+  // ring name
+  if (layout.company) for (const g of layout.company.glyphs) drawGlyphOnLayer(ctx, g);
+  // horizontal rows
+  for (const r of layout.rows) for (const g of r.glyphs) drawGlyphOnLayer(ctx, g);
+  // bottom arc digits
+  if (layout.code) for (const g of layout.code.glyphs) drawGlyphOnLayer(ctx, g);
+
+  ctx.restore();
+
+  // tint the whole white mask in one pass
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalCompositeOperation = 'source-in';
+  ctx.fillStyle = layout.color;
+  ctx.fillRect(0, 0, sizePx, sizePx);
+  ctx.restore();
+
+  // optional aged-ink finish (multiplicative alpha erosion; RGB stays ink colour)
+  if (layout.st.ageEnabled) applyAgedInk(ctx, sizePx, layout, tight);
+}
+
+/* ============================================================
+   PNG DPI (pHYs) injection
+   ============================================================ */
+let _crcTable = null;
+function crc32(bytes) {
+  if (!_crcTable) {
+    _crcTable = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      _crcTable[n] = c >>> 0;
+    }
+  }
+  let crc = 0xFFFFFFFF;
+  for (let i = 0; i < bytes.length; i++) crc = _crcTable[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+
+function injectPngDpi(arrayBuffer, pixelsPerMeter) {
+  const src = new Uint8Array(arrayBuffer);
+  const sig = [137, 80, 78, 71, 13, 10, 26, 10];
+  for (let i = 0; i < 8; i++) if (src[i] !== sig[i]) return arrayBuffer;
+  const view = new DataView(arrayBuffer);
+  const ihdrLen = view.getUint32(8);
+  const insertAt = 8 + 12 + ihdrLen;
+  const ppm = Math.max(1, Math.round(pixelsPerMeter));
+  const chunk = new Uint8Array(21);
+  const dv = new DataView(chunk.buffer);
+  dv.setUint32(0, 9);
+  chunk[4] = 0x70; chunk[5] = 0x48; chunk[6] = 0x59; chunk[7] = 0x73; // pHYs
+  dv.setUint32(8, ppm);
+  dv.setUint32(12, ppm);
+  chunk[16] = 1; // unit: metre
+  dv.setUint32(17, crc32(chunk.subarray(4, 17)));
+  const out = new Uint8Array(src.length + chunk.length);
+  out.set(src.subarray(0, insertAt), 0);
+  out.set(chunk, insertAt);
+  out.set(src.subarray(insertAt), insertAt + chunk.length);
+  return out.buffer;
+}
+
+function exportDpiFor(sizePx) {
+  return Math.round(sizePx * 25.4 / SEAL_D);
+}
+
+/* ============================================================
+   Seal Studio — UI layer: controls, reference overlay, export
+   (runs in the same inline scope as app-core.js)
+   ============================================================ */
+
+const STATE_KEY = 'seal-studio:state:v1';
+const REF_KEY = 'seal-studio:ref:v1';
+const UI_KEY = 'seal-studio:ui:v1';
+const EXPORT_SIZES = [
+  { size: 1024, label: '屏幕预览' },
+  { size: 2048, label: '推荐 · 高清' },
+  { size: 3072, label: '印刷级' },
+  { size: 4096, label: '超清' },
+];
+const REF_DEFS = {
+  x: { min: -100, max: 100, step: 0.5 },
+  y: { min: -100, max: 100, step: 0.5 },
+  scale: { min: 10, max: 400, step: 1 },
+  rotation: { min: -180, max: 180, step: 0.5 },
+  opacity: { min: 0, max: 100, step: 1 },
+};
+const AGE_PRESETS = {
+  light: { name: '轻微', ageStrength: 36, ageMottle: 34, ageGrain: 30, ageDropout: 14, ageRough: 28, ageSeed: 1103 },
+  standard: { name: '标准', ageStrength: 58, ageMottle: 50, ageGrain: 48, ageDropout: 30, ageRough: 42, ageSeed: 2026 },
+  heavy: { name: '重度', ageStrength: 84, ageMottle: 70, ageGrain: 64, ageDropout: 46, ageRough: 66, ageSeed: 3307 },
+};
+const AGE_KEYS = ['ageEnabled', 'ageStrength', 'ageMottle', 'ageGrain', 'ageDropout', 'ageRough', 'ageSeed'];
+const AGE_TUNE_KEYS = ['ageStrength', 'ageMottle', 'ageGrain', 'ageDropout', 'ageRough'];
+
+/* ---------- tiny DOM helpers ---------- */
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+const E = {};
+const ui = { guides: true, grid: true };
+let exportState = { size: 2048, bg: 'transparent' };
+let layout = null;
+let dragState = null;
+let lastFocus = null;
+let toastTimer = null;
+let stateTimer = null;
+let refSaveTimer = null;
+let navLockUntil = 0;
+let busyExport = false;
+let dragDepth = 0;
+
+let state = Object.assign({}, DEFAULT_STATE);
+let ref = emptyRef();
+
+/* ============================================================
+   State persistence & sanitising
+   ============================================================ */
+function emptyRef() {
+  return {
+    dataUrl: '', name: '', natW: 0, natH: 0,
+    x: 0, y: 0, scale: 100, rotation: 0, opacity: 55,
+    show: true, lock: false, alignMode: 'fit',
+  };
+}
+function safeParse(raw) {
+  try { return JSON.parse(raw); } catch (err) { return null; }
+}
+function cloneState(s) {
+  const out = {};
+  for (const k of Object.keys(BASE_STATE)) out[k] = s[k];
+  return out;
+}
+function normalizeState(raw) {
+  const out = cloneState(DEFAULT_STATE);
+  if (!raw || typeof raw !== 'object') return out;
+  for (const k of Object.keys(BASE_STATE)) {
+    if (!(k in raw)) continue;
+    const v = raw[k];
+    if (k === 'showSub' || k === 'showCode' || k === 'ageEnabled') { out[k] = !!v; continue; }
+    if (k === 'preset') { out[k] = String(v || ''); continue; }
+    if (k === 'company' || k === 'title' || k === 'subline' || k === 'code') { out[k] = String(v == null ? '' : v); continue; }
+    if (k === 'arcFont' || k === 'titleFont' || k === 'codeFont') {
+      const list = k === 'codeFont' ? CODE_FONT_OPTIONS : FONT_OPTIONS;
+      if (list.some((f) => f.id === v)) out[k] = v;
+      continue;
+    }
+    if (k === 'color') {
+      if (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v)) out[k] = v.toUpperCase();
+      continue;
+    }
+    if (typeof v === 'number' && Number.isFinite(v)) out[k] = v;
+  }
+  for (const k of Object.keys(ROW_DEFS)) {
+    if (typeof out[k] === 'number') out[k] = clamp(out[k], ROW_DEFS[k].min, ROW_DEFS[k].max);
+  }
+  out.ageSeed = clamp(Math.round(Number(out.ageSeed) || 2026), 1, 99999);
+  if (!FONT_OPTIONS.some((f) => f.id === out.arcFont)) out.arcFont = 'SimSun';
+  if (!FONT_OPTIONS.some((f) => f.id === out.titleFont)) out.titleFont = 'SimSun';
+  if (!CODE_FONT_OPTIONS.some((f) => f.id === out.codeFont)) out.codeFont = 'SimSun';
+  if (!/^#[0-9a-fA-F]{6}$/.test(out.color)) out.color = '#D03245';
+  return out;
+}
+function saveState() {
+  try {
+    localStorage.setItem(STATE_KEY, JSON.stringify(state));
+    E.saveState.classList.remove('is-warn');
+  } catch (err) {
+    E.saveState.classList.add('is-warn');
+    E.saveState.textContent = '本地保存不可用';
+    return;
+  }
+  E.saveState.classList.add('is-saving');
+  E.saveState.textContent = '已自动保存';
+  clearTimeout(stateTimer);
+  stateTimer = setTimeout(() => {
+    E.saveState.classList.remove('is-saving');
+    E.saveState.textContent = '自动保存已开启';
+  }, 1100);
+}
+function saveUi() {
+  try { localStorage.setItem(UI_KEY, JSON.stringify(ui)); } catch (err) { /* ignore */ }
+}
+function loadStored() {
+  let hadSaved = false;
+  try {
+    const raw = localStorage.getItem(STATE_KEY);
+    if (raw) {
+      const parsed = safeParse(raw);
+      if (parsed && typeof parsed === 'object') { state = normalizeState(parsed); hadSaved = true; }
+    }
+  } catch (err) { /* ignore */ }
+  try {
+    const rawUi = localStorage.getItem(UI_KEY);
+    if (rawUi) {
+      const p = safeParse(rawUi);
+      if (p && typeof p === 'object') {
+        if (typeof p.guides === 'boolean') ui.guides = p.guides;
+        if (typeof p.grid === 'boolean') ui.grid = p.grid;
+      }
+    }
+  } catch (err) { /* ignore */ }
+  return hadSaved;
+}
+function hasRef() { return !!(ref && ref.dataUrl); }
+
+/* ============================================================
+   Toast
+   ============================================================ */
+function toast(message, opts = {}) {
+  if (!E.toast) return;
+  E.toast.textContent = message;
+  E.toast.classList.toggle('is-error', !!opts.error);
+  E.toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => E.toast.classList.remove('show'), opts.error ? 3600 : 2400);
+}
+
+/* ============================================================
+   Generated control sections
+   ============================================================ */
+function fmtVal(v, step) {
+  const dec = step >= 1 ? 0 : (step >= 0.1 ? 1 : 2);
+  return String(Number(Number(v).toFixed(dec)));
+}
+function setFill(input, value, min, max) {
+  if (!input) return;
+  const pct = clamp((Number(value) - min) / (max - min) * 100, 0, 100);
+  input.style.setProperty('--fill', pct.toFixed(1) + '%');
+}
+function fontRow(key, label, options, testid, hint) {
+  const opts = options.map((o) => `<option value="${escapeHtml(o.id)}"${state[key] === o.id ? ' selected' : ''}>${escapeHtml(o.name)}</option>`).join('');
+  return `<div class="row">
+    <div class="row-top"><label for="ctl-${key}">${escapeHtml(label)}</label></div>
+    <div class="select-wrap"><select class="select" id="ctl-${key}" data-key="${key}" data-testid="${testid}">${opts}</select></div>
+    ${hint ? `<p class="row-hint">${escapeHtml(hint)}</p>` : ''}
+  </div>`;
+}
+function numRow(key, labelOverride) {
+  const d = ROW_DEFS[key];
+  if (!d) return '';
+  const label = labelOverride || d.label;
+  const unit = d.unit ? `<span class="unit">${escapeHtml(d.unit)}</span>` : '';
+  return `<div class="row" data-row="${key}">
+    <div class="row-top">
+      <label for="ctl-${key}">${escapeHtml(label)}</label>
+      <span class="val"><input class="num" id="ctl-${key}" data-key="${key}" data-testid="param-${key}" type="number" step="${d.step}" min="${d.min}" max="${d.max}" inputmode="decimal" aria-label="${escapeHtml(label)}">${unit}</span>
+    </div>
+    <input class="range" data-range="${key}" data-testid="range-${key}" type="range" min="${d.min}" max="${d.max}" step="${d.step}" aria-label="${escapeHtml(label)}">
+    ${d.hint ? `<p class="row-hint">${escapeHtml(d.hint)}</p>` : ''}
+  </div>`;
+}
+function buildSections() {
+  const swatches = COLOR_SWATCHES.map((c) => `<button class="swatch" type="button" data-color="${escapeHtml(c.hex)}" data-testid="swatch-${c.hex.slice(1)}" style="background:${escapeHtml(c.hex)}" title="${escapeHtml(c.name)}" aria-label="${escapeHtml(c.name)}"></button>`).join('');
+  E.sections.innerHTML = `
+  <section class="sec" id="sec-arc">
+    <div class="sec-head"><h3>环形文字</h3><span class="en">ARC TEXT</span></div>
+    <p class="sec-hint">公司名称沿圆弧环绕，默认以正上方为中心对称展开；以下五项分别控制字形、粗细、间距、宽窄与到外环的距离。</p>
+    ${fontRow('arcFont', '字体', FONT_OPTIONS, 'arc-font', '参考章以宋体（含长宋窄体）为主；「华文中宋」更接近宽宋参考件，「华文宋体」更细长。')}
+    ${numRow('arcFontSize')}
+    ${numRow('arcWeight')}
+    ${numRow('arcSpacing')}
+    ${numRow('arcWidth')}
+    ${numRow('arcGap')}
+    <div class="sec-meta" id="arcMeta"></div>
+  </section>
+
+  <section class="sec" id="sec-bottom">
+    <div class="sec-head"><h3>底部文字</h3><span class="en">HORIZONTAL</span></div>
+    <p class="sec-hint">底部文字保持水平、默认居中；位置、大小、粗细、间距、宽窄都可单独调整。文字留空则不显示。</p>
+    ${fontRow('titleFont', '字体', FONT_OPTIONS, 'title-font', '底部文字沿用宋体最稳妥；也可换黑体、楷体做其他风格。')}
+    ${numRow('titleFontSize')}
+    ${numRow('titleWeight')}
+    ${numRow('titleSpacing')}
+    ${numRow('titleWidth')}
+    ${numRow('titleX')}
+    ${numRow('titleY')}
+    <div class="sec-meta" id="bottomMeta"></div>
+  </section>
+
+  <section class="sec" id="sec-extra">
+    <div class="sec-head"><h3>附文 · 编号</h3><span class="en">EXTRA LINES</span></div>
+    <div class="subgroup" id="subGroup">
+      <div class="sec-sub-head"><span class="sub-title">内圈附文</span><span class="sub-note">可选 · 位于底部文字上方</span></div>
+      ${numRow('subFontSize')}
+      ${numRow('subWeight')}
+      ${numRow('subSpacing')}
+      ${numRow('subWidth')}
+      ${numRow('subX')}
+      ${numRow('subY')}
+      <div class="sec-meta" id="subMeta"></div>
+    </div>
+    <div class="subgroup" id="codeGroup">
+      <div class="sec-sub-head"><span class="sub-title">底部弧形编号</span><span class="sub-note">可选 · 沿底弧排列</span></div>
+      ${fontRow('codeFont', '数字字体', CODE_FONT_OPTIONS, 'code-font', '参考编号字形接近宋体数字，也可选 Times New Roman 或等宽体。')}
+      ${numRow('codeFontSize')}
+      ${numRow('codeWeight')}
+      ${numRow('codeSpacing')}
+      ${numRow('codeRadius')}
+      <div class="sec-meta" id="codeMeta"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="sec-core">
+    <div class="sec-head"><h3>环 · 星 · 色</h3><span class="en">RING · STAR · INK</span></div>
+    <p class="sec-hint">印章外径固定为 Ø42mm（参考章均为 42mm）。外环、五角星与印泥颜色在这里调整。</p>
+    ${numRow('ringWidth')}
+    ${numRow('starSize')}
+    ${numRow('starX')}
+    ${numRow('starY')}
+    <div class="row">
+      <div class="row-top"><label>印泥颜色</label><span class="val"><span class="color-hex" id="colorHex">#D03245</span></span></div>
+      <div class="color-row">
+        ${swatches}
+        <label class="color-custom" title="自定义印泥颜色"><input type="color" id="colorCustom" data-key="color" data-testid="color-custom" value="#d03245" aria-label="自定义印泥颜色"><span>自定义</span></label>
+      </div>
+      <p class="row-hint">参考章实测中位色为 #D03245（偏暖的印泥红）；想要更深的正式红可选 #C8263A。颜色越浅越像淡印泥。</p>
+    </div>
+    <div class="sec-meta" id="coreMeta"></div>
+  </section>
+
+  <section class="sec" id="sec-age">
+    <div class="sec-head"><h3>做旧质感</h3><span class="en">AGED INK</span></div>
+    <p class="sec-hint">模拟真实盖印的印泥质感：斑驳浓淡、颗粒、缺墨飞白与边缘毛糙。做旧只改变印面质感，不改变字形、位置与排版；预览、导出预览与导出 PNG（透明 / 白底）都会同步包含。切换样式模板时会保留做旧设置，点顶部「重置」可恢复干净印面。</p>
+    <div class="age-master">
+      <div class="age-master-text">
+        <b>启用做旧</b>
+        <span>关闭时输出干净的矢量印面；开启后以下参数生效，原字体、文字与位置参数保持不变。</span>
+      </div>
+      <label class="switch" title="启用做旧质感"><input type="checkbox" id="ageEnabled" data-key="ageEnabled" data-testid="toggle-age" aria-label="启用做旧质感"><span class="track"></span></label>
+    </div>
+    <div class="age-group" id="ageGroup">
+      <div class="age-presets" role="group" aria-label="做旧强度档位">
+        <button type="button" class="age-preset" data-age-preset="light" data-testid="age-preset-light" title="轻微做旧：轻度斑驳与细颗粒，适合干净但略有印泥感的章">轻微</button>
+        <button type="button" class="age-preset" data-age-preset="standard" data-testid="age-preset-standard" title="标准做旧：自然盖印的浓淡、颗粒、少量缺墨与毛边">标准</button>
+        <button type="button" class="age-preset" data-age-preset="heavy" data-testid="age-preset-heavy" title="重度做旧：明显斑驳、飞白与毛边，接近老旧扫描章">重度</button>
+        <button type="button" class="age-preset age-reseed" data-age-action="reseed" data-testid="age-reseed" title="保持当前参数，只换一组随机印迹纹理（同一纹理下预览与导出保持一致）"><svg class="icon" aria-hidden="true"><use href="#i-reset"></use></svg>换一种印迹</button>
+      </div>
+      ${numRow('ageStrength')}
+      ${numRow('ageMottle')}
+      ${numRow('ageGrain')}
+      ${numRow('ageDropout')}
+      ${numRow('ageRough')}
+      <div class="sec-meta" id="ageMeta"></div>
+    </div>
+  </section>`;
+}
+function cacheDynamicEls() {
+  for (const id of ['arcMeta', 'bottomMeta', 'subMeta', 'codeMeta', 'coreMeta', 'ageMeta', 'subGroup', 'codeGroup', 'ageGroup', 'colorCustom', 'colorHex']) {
+    E[id] = document.getElementById(id);
+  }
+}
+function buildPresets() {
+  E.presetGrid.innerHTML = PRESETS.map(({ spec }) => `
+    <button type="button" class="preset-card" data-preset="${escapeHtml(spec.id)}" data-testid="preset-${escapeHtml(spec.id)}" title="${escapeHtml(spec.name)} · ${escapeHtml(spec.desc)}" aria-label="${escapeHtml(spec.name)}">
+      <canvas class="preset-thumb" width="120" height="120" aria-hidden="true"></canvas>
+      <span class="preset-meta">
+        <span class="preset-name">${escapeHtml(spec.name)}</span>
+        <span class="preset-desc">${escapeHtml(spec.desc)}</span>
+      </span>
+    </button>`).join('');
+  for (const card of $$('.preset-card', E.presetGrid)) {
+    const p = PRESETS.find((x) => x.spec.id === card.dataset.preset);
+    if (!p) continue;
+    const canvas = $('canvas', card);
+    const lay = buildLayout(p.state, { ppm: 48 });
+    drawSealLayer(canvas.getContext('2d'), 120, lay, { tight: true });
+  }
+}
+function buildExportSizes() {
+  E.exportSizes.innerHTML = EXPORT_SIZES.map(({ size, label }) => `
+    <button type="button" class="size-opt" data-size="${size}" data-testid="export-size-${size}">
+      <b>${size} × ${size}</b><span>约 ${exportDpiFor(size)} DPI · ${label}</span>
+    </button>`).join('');
+  const checkIcon = E.exportBg.querySelector('[data-bg="transparent"] .icon');
+  if (checkIcon) {
+    for (const btn of $$('button', E.exportBg)) {
+      if (!btn.querySelector('.icon')) btn.insertAdjacentHTML('afterbegin', checkIcon.outerHTML);
+    }
+  }
+}
+
+/* ============================================================
+   Synchronising state <-> controls
+   ============================================================ */
+function updateColorUI() {
+  if (E.colorHex) E.colorHex.textContent = state.color;
+  if (E.colorCustom) E.colorCustom.value = state.color.toLowerCase();
+  for (const sw of $$('.swatch', E.sections)) {
+    sw.classList.toggle('active', sw.dataset.color.toUpperCase() === state.color);
+  }
+}
+function updatePresetActive() {
+  for (const card of $$('.preset-card', E.presetGrid)) {
+    card.classList.toggle('active', card.dataset.preset === state.preset);
+  }
+}
+function updateCompanyMeta() {
+  if (!E.companyMeta) return;
+  const n = Array.from(String(state.company || '').trim()).length;
+  E.companyMeta.textContent = n + ' 字';
+}
+function currentAgePreset() {
+  for (const id of Object.keys(AGE_PRESETS)) {
+    const p = AGE_PRESETS[id];
+    if (AGE_TUNE_KEYS.every((k) => state[k] === p[k])) return id;
+  }
+  return '';
+}
+function updateAgeUI() {
+  const cb = $('#ageEnabled', E.sections);
+  if (cb) cb.checked = !!state.ageEnabled;
+  if (E.ageGroup) E.ageGroup.classList.toggle('is-off', !state.ageEnabled);
+  const navAge = $('.sec-nav button[data-target="sec-age"]');
+  if (navAge) navAge.classList.toggle('is-aged', !!state.ageEnabled);
+  const match = currentAgePreset();
+  for (const btn of $$('button[data-age-preset]', E.sections)) {
+    const active = !!state.ageEnabled && btn.dataset.agePreset === match;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  }
+  if (!E.ageMeta) return;
+  let text = '';
+  let warn = false;
+  if (!state.ageEnabled) {
+    text = '做旧未启用 · 当前输出干净矢量印面；打开上方开关或直接点「轻微 / 标准 / 重度」即可启用';
+  } else if ((Number(state.ageStrength) || 0) <= 0) {
+    text = '做旧已开启，但强度为 0，效果等同关闭';
+    warn = true;
+  } else {
+    const nm = match ? AGE_PRESETS[match].name : '自定义';
+    const seed = clamp(Math.round(Number(state.ageSeed) || 2026), 1, 99999);
+    text = `已启用 · ${nm}做旧 · 印迹纹理 #${seed} · 同一纹理在预览与导出中保持一致`;
+  }
+  setMeta(E.ageMeta, text, warn);
+}
+function applyAgePreset(id) {
+  const p = AGE_PRESETS[id];
+  if (!p) return;
+  state.ageEnabled = true;
+  for (const k of AGE_TUNE_KEYS) state[k] = p[k];
+  state.ageSeed = p.ageSeed;
+  applyStateToControls();
+  onEdited();
+  toast('已应用做旧：' + p.name + ' · 印迹 #' + p.ageSeed);
+}
+function reseedAge() {
+  let seed = 1000 + Math.floor(Math.random() * 9000);
+  if (seed === state.ageSeed) seed = 1000 + ((seed - 1000 + 137) % 9000);
+  state.ageSeed = seed;
+  if ((Number(state.ageStrength) || 0) < 5) {
+    for (const k of AGE_TUNE_KEYS) state[k] = AGE_PRESETS.standard[k];
+  }
+  state.ageEnabled = true;
+  applyStateToControls();
+  onEdited();
+  toast('已更换印迹纹理 #' + seed);
+}
+function applyStateToControls() {
+  E.inputCompany.value = state.company;
+  E.inputTitle.value = state.title;
+  E.inputSubline.value = state.subline;
+  E.inputCode.value = state.code;
+  const cbSub = $('input[data-key="showSub"]', E.fieldSub);
+  const cbCode = $('input[data-key="showCode"]', E.fieldCode);
+  const cbAge = $('#ageEnabled', E.sections);
+  if (cbSub) cbSub.checked = !!state.showSub;
+  if (cbCode) cbCode.checked = !!state.showCode;
+  if (cbAge) cbAge.checked = !!state.ageEnabled;
+  E.fieldSub.classList.toggle('is-off', !state.showSub);
+  E.fieldCode.classList.toggle('is-off', !state.showCode);
+
+  for (const sel of $$('select[data-key]', E.sections)) {
+    if (sel.dataset.key in state) sel.value = state[sel.dataset.key];
+  }
+  for (const key of Object.keys(ROW_DEFS)) {
+    const d = ROW_DEFS[key];
+    const num = $(`input.num[data-key="${key}"]`, E.sections);
+    const range = $(`input.range[data-range="${key}"]`, E.sections);
+    if (num) num.value = fmtVal(state[key], d.step);
+    if (range) {
+      range.value = String(clamp(state[key], d.min, d.max));
+      setFill(range, state[key], d.min, d.max);
+    }
+  }
+  updateColorUI();
+  updatePresetActive();
+  updateCompanyMeta();
+  if (E.subGroup) E.subGroup.classList.toggle('is-off', !state.showSub);
+  if (E.codeGroup) E.codeGroup.classList.toggle('is-off', !state.showCode);
+  updateAgeUI();
+}
+function applyUiToggles() {
+  E.guidesSvg.classList.toggle('is-hidden', !ui.guides);
+  E.gridLayer.classList.toggle('is-hidden', !ui.grid);
+  E.btnGuides.setAttribute('aria-pressed', String(ui.guides));
+  E.btnGrid.setAttribute('aria-pressed', String(ui.grid));
+}
+function syncRowRange(key) {
+  const d = ROW_DEFS[key];
+  if (!d) return;
+  const num = $(`input.num[data-key="${key}"]`, E.sections);
+  const range = $(`input.range[data-range="${key}"]`, E.sections);
+  if (range) {
+    range.value = String(clamp(state[key], d.min, d.max));
+    setFill(range, state[key], d.min, d.max);
+  }
+  if (num && document.activeElement !== num) num.value = fmtVal(state[key], d.step);
+}
+
+/* ============================================================
+   Rendering, guides & status meta
+   ============================================================ */
+function setMeta(el, text, isWarn) {
+  if (!el) return;
+  el.textContent = text || '';
+  el.hidden = !text;
+  el.classList.toggle('warn', !!isWarn);
+}
+function updateGuides() {
+  E.guideOuter.setAttribute('r', String(R_DESIGN));
+  const innerR = layout ? layout.ringInner * U : (21 - state.ringWidth) * U;
+  E.guideInner.setAttribute('r', String(innerR));
+  if (layout && layout.company) {
+    E.guideArc.setAttribute('r', String(layout.company.radiusMm * U));
+    E.guideArc.style.display = '';
+  } else {
+    E.guideArc.style.display = 'none';
+  }
+}
+function updateMeta() {
+  if (!layout) return;
+  const arcWarn = layout.warn.arc || [];
+  setMeta(E.arcMeta, arcWarn.length ? arcWarn.join('；') : layout.meta.arc, arcWarn.length > 0);
+
+  const titleRow = layout.rows.find((r) => r.kind === 'title');
+  const subRow = layout.rows.find((r) => r.kind === 'sub');
+  const bottomWarn = (layout.warn.bottom || []).filter((m) => !m.startsWith('内圈附文'));
+  if (titleRow) {
+    setMeta(E.bottomMeta, bottomWarn.length ? bottomWarn.join('；') : layout.meta.bottom, bottomWarn.length > 0);
+  } else {
+    setMeta(E.bottomMeta, '未填写底部文字，不显示水平底文', false);
+  }
+
+  let subText = layout.meta.sub;
+  let subWarn = false;
+  if (!state.showSub) {
+    subText = layout.meta.sub;
+  } else if (!subRow) {
+    subText = '未填写附文，不显示内圈文字';
+  } else {
+    const sw = (layout.warn.bottom || []).filter((m) => m.startsWith('内圈附文'));
+    if (sw.length) { subText = sw.join('；'); subWarn = true; }
+  }
+  setMeta(E.subMeta, subText, subWarn);
+
+  let codeText = layout.meta.code;
+  let codeWarn = false;
+  if (state.showCode) {
+    if (!layout.code) {
+      codeText = '未填写编号，不显示弧形编号';
+    } else if ((layout.warn.code || []).length) {
+      codeText = layout.warn.code.join('；');
+      codeWarn = true;
+    }
+  }
+  setMeta(E.codeMeta, codeText, codeWarn);
+
+  const coreWarn = layout.warn.core || [];
+  setMeta(E.coreMeta, coreWarn.length ? coreWarn.join('；') : layout.meta.core, coreWarn.length > 0);
+
+  if (E.subGroup) E.subGroup.classList.toggle('is-off', !state.showSub);
+  if (E.codeGroup) E.codeGroup.classList.toggle('is-off', !state.showCode);
+}
+function render() {
+  layout = buildLayout(state, { ppm: 48 });
+  drawSealLayer(E.sealCanvas.getContext('2d', { willReadFrequently: true }), PREVIEW_PX, layout, { tight: false });
+  updateGuides();
+  updateMeta();
+  updateCompanyMeta();
+  updateAgeUI();
+}
+function onEdited() {
+  render();
+  saveState();
+}
+
+/* ============================================================
+   Presets
+   ============================================================ */
+function loadPreset(id, opts = {}) {
+  const p = PRESETS.find((x) => x.spec.id === id);
+  if (!p) return false;
+  /* 做旧是全局质感：切换样式模板时保留用户的做旧开关、档位与印迹纹理；
+     如果要彻底恢复干净状态，请使用「重置」或配置导入。 */
+  const keepAge = {};
+  if (opts.keepAge !== false) for (const k of AGE_KEYS) keepAge[k] = state[k];
+  state = cloneState(p.state);
+  Object.assign(state, keepAge);
+  applyStateToControls();
+  render();
+  saveState();
+  if (!opts.silent) toast('已载入模板：' + p.spec.name);
+  return true;
+}
+
+/* ============================================================
+   Reference overlay
+   ============================================================ */
+function fmtRefVal(key, v) {
+  if (key === 'scale' || key === 'opacity') return String(Math.round(Number(v) || 0));
+  return String(Number((Number(v) || 0).toFixed(1)));
+}
+function applyRefStyle() {
+  if (!hasRef()) {
+    E.refImg.hidden = true;
+    return;
+  }
+  const maxDim = Math.max(ref.natW || 1, ref.natH || 1);
+  const dpp = (920 / maxDim) * (ref.scale / 100);
+  E.refImg.style.left = (50 + ref.x) + '%';
+  E.refImg.style.top = (50 + ref.y) + '%';
+  E.refImg.style.width = (ref.natW * dpp / 10) + '%';
+  E.refImg.style.height = (ref.natH * dpp / 10) + '%';
+  E.refImg.style.transform = `translate(-50%, -50%) rotate(${ref.rotation}deg)`;
+  E.refImg.style.opacity = String(clamp(ref.opacity / 100, 0, 1));
+  E.refImg.hidden = !ref.show;
+}
+function updateRefFileSub() {
+  if (!E.refFileSub) return;
+  if (!hasRef()) { E.refFileSub.textContent = ''; return; }
+  const mode = ref.alignMode === 'ring' ? '已对齐外环' : (ref.alignMode === 'fit' ? '已适应画板' : '手动调整');
+  E.refFileSub.textContent = `${ref.natW} × ${ref.natH} px · ${mode}`;
+}
+function syncRefControls() {
+  const has = hasRef();
+  for (const inp of $$('[data-ref]')) {
+    const key = inp.dataset.ref;
+    const d = REF_DEFS[key];
+    if (!d) continue;
+    if (document.activeElement !== inp) inp.value = fmtRefVal(key, ref[key]);
+    inp.disabled = !has || (ref.lock && key !== 'opacity');
+  }
+  for (const inp of $$('[data-ref-range]')) {
+    const key = inp.dataset.refRange;
+    const d = REF_DEFS[key];
+    if (!d) continue;
+    const v = clamp(Number(ref[key]) || 0, d.min, d.max);
+    inp.value = String(v);
+    setFill(inp, v, d.min, d.max);
+    inp.disabled = !has || (ref.lock && key !== 'opacity');
+  }
+}
+function updateRefStatus() {
+  const dot = E.stageDot;
+  dot.classList.remove('is-active', 'is-locked');
+  if (!hasRef()) {
+    E.stageStatus.textContent = '未加载参考图 · 可直接编辑印章';
+  } else if (!ref.show) {
+    E.stageStatus.textContent = '参考图已隐藏 · 点击「显示」可恢复';
+  } else if (ref.lock) {
+    E.stageStatus.textContent = '参考图已锁定 · 画板拖动与缩放已禁用';
+    dot.classList.add('is-locked');
+  } else {
+    E.stageStatus.textContent = '参考图已加载 · 画板拖动移动 / 滚轮缩放 / Shift 拖动旋转';
+    dot.classList.add('is-active');
+  }
+}
+function updateRefUI() {
+  const has = hasRef();
+  E.refEmpty.hidden = has;
+  E.refPanel.hidden = !has;
+  E.btnFitRef.disabled = !has || ref.lock;
+  if (has) {
+    if (E.refImg.getAttribute('src') !== ref.dataUrl) E.refImg.src = ref.dataUrl;
+    if (E.refThumb.getAttribute('src') !== ref.dataUrl) E.refThumb.src = ref.dataUrl;
+    E.refFileName.textContent = ref.name || '参考图';
+    E.refFileName.title = ref.name || '';
+    E.refThumb.alt = ref.name ? `参考图：${ref.name}` : '参考图缩略图';
+  } else {
+    E.refImg.removeAttribute('src');
+    E.refThumb.removeAttribute('src');
+    E.refFileName.textContent = '参考图';
+    E.refFileName.title = '';
+    E.refFileSub.textContent = '';
+  }
+  E.refShow.setAttribute('aria-pressed', String(!!ref.show));
+  const showSpan = E.refShow.querySelector('span');
+  if (showSpan) showSpan.textContent = ref.show ? '显示中' : '已隐藏';
+  E.refLock.setAttribute('aria-pressed', String(!!ref.lock));
+  const lockSpan = E.refLock.querySelector('span');
+  if (lockSpan) lockSpan.textContent = ref.lock ? '已锁定' : '锁定';
+  E.refAlign.disabled = !has || ref.lock;
+  E.refFit.disabled = !has || ref.lock;
+  E.refReset.disabled = !has || ref.lock;
+  E.sheet.classList.toggle('ref-active', has && ref.show && !ref.lock);
+  applyRefStyle();
+  updateRefFileSub();
+  syncRefControls();
+  updateRefStatus();
+}
+function saveRefNow() {
+  clearTimeout(refSaveTimer);
+  refSaveTimer = null;
+  saveRef();
+}
+function saveRefSoon() {
+  clearTimeout(refSaveTimer);
+  refSaveTimer = setTimeout(() => { refSaveTimer = null; saveRef(); }, 150);
+}
+function saveRef() {
+  try {
+    if (hasRef()) localStorage.setItem(REF_KEY, JSON.stringify(ref));
+    else localStorage.removeItem(REF_KEY);
+  } catch (err) {
+    try { localStorage.removeItem(REF_KEY); } catch (e) { /* ignore */ }
+  }
+}
+function restoreRef() {
+  let saved = null;
+  try { saved = safeParse(localStorage.getItem(REF_KEY)); } catch (err) { saved = null; }
+  if (!saved || typeof saved !== 'object' || !saved.dataUrl || !String(saved.dataUrl).startsWith('data:image/')) return;
+  const img = new Image();
+  img.onload = () => {
+    ref = Object.assign(emptyRef(), {
+      dataUrl: saved.dataUrl,
+      name: String(saved.name || '参考图'),
+      natW: img.naturalWidth || 0,
+      natH: img.naturalHeight || 0,
+      x: clamp(Number(saved.x) || 0, -100, 100),
+      y: clamp(Number(saved.y) || 0, -100, 100),
+      scale: clamp(Number(saved.scale) || 100, 10, 400),
+      rotation: clamp(Number(saved.rotation) || 0, -180, 180),
+      opacity: clamp(Number.isFinite(Number(saved.opacity)) ? Number(saved.opacity) : 55, 0, 100),
+      show: saved.show !== false,
+      lock: !!saved.lock,
+      alignMode: ['ring', 'fit', 'manual'].includes(saved.alignMode) ? saved.alignMode : 'manual',
+    });
+    if (!ref.natW || !ref.natH) return;
+    updateRefUI();
+  };
+  img.onerror = () => { try { localStorage.removeItem(REF_KEY); } catch (err) { /* ignore */ } };
+  img.src = saved.dataUrl;
+}
+function detectRedCircle(img) {
+  try {
+    if (!img || !img.naturalWidth || !img.naturalHeight) return null;
+    const maxSide = 700;
+    const s = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+    const w = Math.max(8, Math.round(img.naturalWidth * s));
+    const h = Math.max(8, Math.round(img.naturalHeight * s));
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return null;
+    ctx.drawImage(img, 0, 0, w, h);
+    const data = ctx.getImageData(0, 0, w, h).data;
+    let minX = w, maxX = -1, minY = h, maxY = -1, count = 0;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const i = (y * w + x) * 4;
+        const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
+        if (a > 30 && r > 105 && r - g > 30 && r - b > 22) {
+          count++;
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+    if (count < 250 || maxX < 0 || maxY < 0) return null;
+    const bw = maxX - minX + 1, bh = maxY - minY + 1;
+    if (bw < w * 0.12 || bh < h * 0.12) return null;
+    const aspect = bw / bh;
+    if (aspect < 0.55 || aspect > 1.8) return null;
+    return {
+      cx: (minX + maxX + 1) / 2 / s,
+      cy: (minY + maxY + 1) / 2 / s,
+      r: Math.max(bw, bh) / 2 / s,
+      count, aspect,
+    };
+  } catch (err) {
+    return null;
+  }
+}
+function applyDetected(det) {
+  if (!det || !ref.natW || !ref.natH) return false;
+  const natW = ref.natW, natH = ref.natH;
+  const maxDim = Math.max(natW, natH);
+  const baseDpp = 920 / maxDim;
+  const wanted = 450 / det.r;
+  const scale = clamp(wanted / baseDpp * 100, 10, 400);
+  const roundedScale = Math.max(10, Math.round(scale));
+  const dpp = baseDpp * roundedScale / 100;
+  const rot = (Number(ref.rotation) || 0) * Math.PI / 180;
+  const ox = (det.cx - natW / 2) * dpp;
+  const oy = (det.cy - natH / 2) * dpp;
+  const rx = Math.cos(rot) * ox - Math.sin(rot) * oy;
+  const ry = Math.sin(rot) * ox + Math.cos(rot) * oy;
+  ref.scale = roundedScale;
+  ref.x = clamp(roundTo(-rx / 10, 1), -100, 100);
+  ref.y = clamp(roundTo(-ry / 10, 1), -100, 100);
+  ref.alignMode = 'ring';
+  return true;
+}
+function detectFromCurrentImage() {
+  return new Promise((resolve) => {
+    if (!hasRef()) { resolve(null); return; }
+    if (E.refImg.complete && E.refImg.naturalWidth) { resolve(detectRedCircle(E.refImg)); return; }
+    const tmp = new Image();
+    tmp.onload = () => resolve(detectRedCircle(tmp));
+    tmp.onerror = () => resolve(null);
+    tmp.src = ref.dataUrl;
+  });
+}
+async function alignRef(opts = {}) {
+  if (!hasRef()) {
+    if (!opts.silent) toast('请先上传参考图', { error: true });
+    return false;
+  }
+  if (ref.lock) {
+    if (!opts.silent) toast('参考图已锁定，请先解锁再对齐', { error: true });
+    return false;
+  }
+  const det = await detectFromCurrentImage();
+  if (!det) {
+    if (!opts.silent) toast('未检测到红色外环，请改用「适应画板」后手动调整', { error: true });
+    return false;
+  }
+  applyDetected(det);
+  updateRefUI();
+  saveRefNow();
+  if (!opts.silent) toast('已按红色外环对齐画板外环');
+  return true;
+}
+function fitRef(opts = {}) {
+  if (!hasRef()) {
+    if (!opts.silent) toast('请先上传参考图', { error: true });
+    return false;
+  }
+  if (ref.lock) {
+    if (!opts.silent) toast('参考图已锁定，请先解锁再调整', { error: true });
+    return false;
+  }
+  ref.x = 0; ref.y = 0; ref.scale = 100; ref.rotation = 0;
+  ref.alignMode = 'fit';
+  updateRefUI();
+  saveRefNow();
+  if (!opts.silent) toast('参考图已适应画板');
+  return true;
+}
+async function resetRef() {
+  if (!hasRef()) return;
+  if (ref.lock) { toast('参考图已锁定，请先解锁再还原', { error: true }); return; }
+  ref.rotation = 0;
+  ref.opacity = 55;
+  ref.show = true;
+  ref.lock = false;
+  const det = await detectFromCurrentImage();
+  if (det) {
+    applyDetected(det);
+  } else {
+    ref.x = 0; ref.y = 0; ref.scale = 100; ref.alignMode = 'fit';
+  }
+  updateRefUI();
+  saveRefNow();
+  toast('已还原参考图位置与透明度');
+}
+function removeRefSilent() {
+  ref = emptyRef();
+  clearTimeout(refSaveTimer);
+  refSaveTimer = null;
+  try { localStorage.removeItem(REF_KEY); } catch (err) { /* ignore */ }
+  updateRefUI();
+}
+function removeRef() {
+  if (!hasRef()) return;
+  removeRefSilent();
+  toast('参考图已移除');
+}
+function toggleRefShow() {
+  if (!hasRef()) return;
+  ref.show = !ref.show;
+  updateRefUI();
+  saveRefNow();
+}
+function toggleRefLock() {
+  if (!hasRef()) return;
+  ref.lock = !ref.lock;
+  dragState = null;
+  updateRefUI();
+  saveRefNow();
+  if (ref.lock) toast('参考图已锁定，画板拖动 / 缩放 / 旋转已禁用');
+}
+function loadRefFile(file) {
+  if (!file) return;
+  const type = String(file.type || '').toLowerCase();
+  const name = String(file.name || '参考图');
+  const extOk = /\.(png|jpe?g|webp|gif|bmp|svg)$/i.test(name);
+  if (!type.startsWith('image/') && !(type === '' && extOk)) {
+    toast('仅支持图片文件（PNG / JPG / WebP 等）', { error: true });
+    return;
+  }
+  if (file.size > 30 * 1024 * 1024) {
+    toast('图片过大（超过 30MB），请压缩后再上传', { error: true });
+    return;
+  }
+  const reader = new FileReader();
+  reader.onerror = () => toast('读取图片失败，请重试', { error: true });
+  reader.onload = () => {
+    const dataUrl = String(reader.result || '');
+    if (!dataUrl.startsWith('data:image/')) {
+      toast('无法识别该图片文件，请更换 PNG / JPG 图片', { error: true });
+      return;
+    }
+    const img = new Image();
+    img.onload = () => {
+      const natW = img.naturalWidth || 0, natH = img.naturalHeight || 0;
+      if (!natW || !natH) { toast('图片尺寸无效，请更换图片', { error: true }); return; }
+      ref = Object.assign(emptyRef(), {
+        dataUrl, name, natW, natH,
+        x: 0, y: 0, scale: 100, rotation: 0, opacity: 55,
+        show: true, lock: false, alignMode: 'fit',
+      });
+      const det = detectRedCircle(img);
+      if (det) applyDetected(det);
+      updateRefUI();
+      saveRefNow();
+      toast(det ? '参考图已载入，并按红色外环自动对齐' : '参考图已载入；未检测到红色外环，已适应画板');
+    };
+    img.onerror = () => toast('图片解码失败，请更换 PNG / JPG 图片', { error: true });
+    img.src = dataUrl;
+  };
+  reader.readAsDataURL(file);
+}
+
+/* ---- reference pointer interactions on the sheet ---- */
+function onSheetPointerDown(e) {
+  if (!hasRef() || !ref.show || ref.lock) return;
+  if (e.button !== undefined && e.button !== 0) return;
+  e.preventDefault();
+  const rect = E.sheet.getBoundingClientRect();
+  if (e.shiftKey) {
+    const cx = rect.left + rect.width * (0.5 + ref.x / 100);
+    const cy = rect.top + rect.height * (0.5 + ref.y / 100);
+    dragState = {
+      mode: 'rotate', pointerId: e.pointerId, cx, cy,
+      startAngle: Math.atan2(e.clientY - cy, e.clientX - cx),
+      startRot: ref.rotation,
+    };
+  } else {
+    dragState = {
+      mode: 'move', pointerId: e.pointerId,
+      startX: e.clientX, startY: e.clientY,
+      origX: ref.x, origY: ref.y,
+      rectW: rect.width, rectH: rect.height,
+    };
+  }
+  try { E.sheet.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+}
+function onSheetPointerMove(e) {
+  if (!dragState || e.pointerId !== dragState.pointerId) return;
+  e.preventDefault();
+  if (dragState.mode === 'move') {
+    const dx = (e.clientX - dragState.startX) / dragState.rectW * 100;
+    const dy = (e.clientY - dragState.startY) / dragState.rectH * 100;
+    ref.x = clamp(roundTo(dragState.origX + dx, 1), -100, 100);
+    ref.y = clamp(roundTo(dragState.origY + dy, 1), -100, 100);
+  } else {
+    const ang = Math.atan2(e.clientY - dragState.cy, e.clientX - dragState.cx);
+    let delta = (ang - dragState.startAngle) * 180 / Math.PI;
+    let rot = dragState.startRot + delta;
+    rot = ((rot + 180) % 360 + 360) % 360 - 180;
+    ref.rotation = roundTo(rot, 1);
+    if (ref.rotation === -0) ref.rotation = 0;
+  }
+  ref.alignMode = 'manual';
+  applyRefStyle();
+  syncRefControls();
+  updateRefFileSub();
+  updateRefStatus();
+  saveRefSoon();
+}
+function onSheetPointerUp(e) {
+  if (!dragState || (e && e.pointerId !== undefined && e.pointerId !== dragState.pointerId)) return;
+  const pid = dragState.pointerId;
+  dragState = null;
+  try { E.sheet.releasePointerCapture(pid); } catch (err) { /* ignore */ }
+  saveRefNow();
+}
+function onSheetWheel(e) {
+  if (!hasRef() || !ref.show || ref.lock) return;
+  if (!E.exportModal.hidden || !E.resetModal.hidden) return;
+  e.preventDefault();
+  const rect = E.sheet.getBoundingClientRect();
+  const dx = ((e.clientX - rect.left) / rect.width - 0.5) * 1000;
+  const dy = ((e.clientY - rect.top) / rect.height - 0.5) * 1000;
+  const factor = Math.exp(-e.deltaY * 0.0012);
+  const newScale = clamp(Math.round(ref.scale * factor), 10, 400);
+  if (newScale === ref.scale) return;
+  const maxDim = Math.max(ref.natW, ref.natH);
+  const baseDpp = 920 / maxDim;
+  const oldDpp = baseDpp * ref.scale / 100;
+  const newDpp = baseDpp * newScale / 100;
+  const rot = (ref.rotation || 0) * Math.PI / 180;
+  const c = Math.cos(rot), s = Math.sin(rot);
+  const vx = dx - ref.x * 10;
+  const vy = dy - ref.y * 10;
+  const lx = c * vx + s * vy;
+  const ly = -s * vx + c * vy;
+  const ncx = dx - (c * lx * newDpp - s * ly * newDpp);
+  const ncy = dy - (s * lx * newDpp + c * ly * newDpp);
+  ref.scale = newScale;
+  ref.x = clamp(roundTo(ncx / 10, 1), -100, 100);
+  ref.y = clamp(roundTo(ncy / 10, 1), -100, 100);
+  ref.alignMode = 'manual';
+  void oldDpp;
+  applyRefStyle();
+  syncRefControls();
+  updateRefFileSub();
+  updateRefStatus();
+  saveRefSoon();
+}
+
+/* ============================================================
+   Export
+   ============================================================ */
+function exportFilename(size) {
+  const company = String(state.company || '').trim();
+  const title = String(state.title || '').trim();
+  const parts = [];
+  if (company) parts.push(company);
+  if (title) parts.push(title);
+  let base = parts.length ? parts.join('_') : '圆形公章';
+  base = base.replace(/[\\/:*?"<>|\r\n\t]/g, '_').replace(/\s+/g, ' ').trim();
+  if (base.length > 70) base = base.slice(0, 70).replace(/[_\s]+$/, '');
+  if (!base) base = '圆形公章';
+  const px = Number(size) || exportState.size || 2048;
+  return `${base}_42mm_${px}px.png`;
+}
+function updateExportUI() {
+  for (const btn of $$('.size-opt', E.exportSizes)) {
+    btn.classList.toggle('active', Number(btn.dataset.size) === exportState.size);
+  }
+  for (const btn of $$('button', E.exportBg)) {
+    btn.classList.toggle('active', btn.dataset.bg === exportState.bg);
+  }
+  E.exportPreviewWrap.classList.toggle('is-white', exportState.bg === 'white');
+  E.exportMeta.textContent = `${exportState.size} × ${exportState.size} px · ${exportState.bg === 'white' ? '白色底' : '透明底'}`;
+  E.exportDimension.textContent = `Ø ${SEAL_D.toFixed(1)} mm`;
+  E.exportDpi.textContent = `${exportDpiFor(exportState.size)} DPI`;
+  E.exportFilename.textContent = exportFilename();
+  if (!E.exportModal.hidden) renderExportPreview();
+}
+function renderExportPreview() {
+  const size = 900;
+  const c = E.exportPreview;
+  if (c.width !== size) { c.width = size; c.height = size; }
+  const ctx = c.getContext('2d');
+  const tmp = document.createElement('canvas');
+  tmp.width = size; tmp.height = size;
+  const lay = buildLayout(state, { ppm: 48 });
+  drawSealLayer(tmp.getContext('2d', { willReadFrequently: true }), size, lay, { tight: true });
+  ctx.clearRect(0, 0, size, size);
+  if (exportState.bg === 'white') {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, size, size);
+  }
+  ctx.drawImage(tmp, 0, 0);
+}
+async function buildExportPngBlob(size, bg) {
+  const outSize = Number(size) || exportState.size || 2048;
+  const bgMode = bg || exportState.bg || 'transparent';
+  const lay = buildLayout(state, { ppm: 96 });
+  const tmp = document.createElement('canvas');
+  tmp.width = outSize; tmp.height = outSize;
+  const tctx = tmp.getContext('2d', { willReadFrequently: true });
+  drawSealLayer(tctx, outSize, lay, { tight: true });
+  const out = document.createElement('canvas');
+  out.width = outSize; out.height = outSize;
+  const octx = out.getContext('2d');
+  if (bgMode === 'white') {
+    octx.fillStyle = '#ffffff';
+    octx.fillRect(0, 0, outSize, outSize);
+  }
+  octx.drawImage(tmp, 0, 0);
+  const blob = await new Promise((resolve, reject) => {
+    try {
+      out.toBlob((b) => (b ? resolve(b) : reject(new Error('PNG 生成失败'))), 'image/png');
+    } catch (err) { reject(err); }
+  });
+  const buf = await blob.arrayBuffer();
+  const ppm = outSize * 1000 / SEAL_D; // 42mm wide seal => px per metre
+  const png = injectPngDpi(buf, ppm);
+  TILE_CACHE.clear();
+  return new Blob([png], { type: 'image/png' });
+}
+function openExport() {
+  lastFocus = document.activeElement;
+  E.exportModal.hidden = false;
+  document.body.classList.add('modal-open');
+  updateExportUI();
+  try { E.exportClose.focus({ preventScroll: true }); } catch (err) { /* ignore */ }
+}
+function closeExport() {
+  if (E.exportModal.hidden) return;
+  E.exportModal.hidden = true;
+  document.body.classList.remove('modal-open');
+  if (lastFocus && typeof lastFocus.focus === 'function') {
+    try { lastFocus.focus({ preventScroll: true }); } catch (err) { /* ignore */ }
+  }
+}
+function openReset() {
+  lastFocus = document.activeElement;
+  E.resetModal.hidden = false;
+  document.body.classList.add('modal-open');
+  try { E.btnCancelReset.focus({ preventScroll: true }); } catch (err) { /* ignore */ }
+}
+function closeReset() {
+  if (E.resetModal.hidden) return;
+  E.resetModal.hidden = true;
+  document.body.classList.remove('modal-open');
+  if (lastFocus && typeof lastFocus.focus === 'function') {
+    try { lastFocus.focus({ preventScroll: true }); } catch (err) { /* ignore */ }
+  }
+}
+async function downloadPng() {
+  if (busyExport) return;
+  busyExport = true;
+  E.btnDownload.disabled = true;
+  const oldLabel = E.btnDownload.innerHTML;
+  try {
+    E.btnDownload.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>正在生成…';
+    toast('正在生成 PNG，请稍候…');
+    const blob = await buildExportPngBlob(exportState.size, exportState.bg);
+    const name = exportFilename();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => { try { URL.revokeObjectURL(url); } catch (err) { /* ignore */ } }, 5000);
+    toast(`已导出 ${name}`);
+  } catch (err) {
+    console.error('[seal] export failed', err);
+    toast('导出失败：' + ((err && err.message) || '请重试'), { error: true });
+  } finally {
+    busyExport = false;
+    E.btnDownload.disabled = false;
+    E.btnDownload.innerHTML = oldLabel;
+  }
+}
+async function copyPng() {
+  if (busyExport) return;
+  if (!navigator.clipboard || typeof ClipboardItem === 'undefined') {
+    toast('当前浏览器不支持复制图片，请点击「下载 PNG」', { error: true });
+    return;
+  }
+  busyExport = true;
+  try {
+    const blob = await buildExportPngBlob(exportState.size, exportState.bg);
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+    toast('已复制 PNG 到剪贴板');
+  } catch (err) {
+    console.warn('[seal] copy failed', err);
+    toast('复制失败（可能缺少剪贴板权限），请改用「下载 PNG」', { error: true });
+  } finally {
+    busyExport = false;
+  }
+}
+
+/* ============================================================
+   Config backup (JSON, without reference image)
+   ============================================================ */
+function configFilename() {
+  const company = String(state.company || '').trim();
+  const title = String(state.title || '').trim();
+  let base = [company, title].filter(Boolean).join('_') || '圆形公章';
+  base = base.replace(/[\\/:*?"<>|\r\n\t]/g, '_').replace(/\s+/g, ' ').trim();
+  if (base.length > 60) base = base.slice(0, 60).replace(/[_\s]+$/, '');
+  return `${base || '圆形公章'}_配置.json`;
+}
+function getConfig() {
+  return {
+    format: 'seal-studio-config',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    state: cloneState(state),
+    exportState: { size: exportState.size, bg: exportState.bg },
+  };
+}
+function applyConfig(raw) {
+  if (!raw || typeof raw !== 'object') return false;
+  const src = (raw.state && typeof raw.state === 'object') ? raw.state : raw;
+  if (!Object.keys(BASE_STATE).some((k) => k in src)) return false;
+  state = normalizeState(src);
+  if (raw.exportState && typeof raw.exportState === 'object') {
+    const size = Number(raw.exportState.size);
+    if (EXPORT_SIZES.some((s) => s.size === size)) exportState.size = size;
+    if (raw.exportState.bg === 'white' || raw.exportState.bg === 'transparent') exportState.bg = raw.exportState.bg;
+  }
+  applyStateToControls();
+  render();
+  saveState();
+  return true;
+}
+function exportConfig() {
+  try {
+    const blob = new Blob([JSON.stringify(getConfig(), null, 2)], { type: 'application/json;charset=utf-8' });
+    const name = configFilename();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => { try { URL.revokeObjectURL(url); } catch (err) { /* ignore */ } }, 4000);
+    toast('已导出配置：' + name);
+  } catch (err) {
+    console.error('[seal] config export failed', err);
+    toast('配置导出失败，请重试', { error: true });
+  }
+}
+function importConfigFile(file) {
+  if (!file) return;
+  if (file.size > 2 * 1024 * 1024) {
+    toast('配置文件过大（超过 2MB），请确认是本工具导出的 JSON', { error: true });
+    return;
+  }
+  const reader = new FileReader();
+  reader.onerror = () => toast('读取配置文件失败，请重试', { error: true });
+  reader.onload = () => {
+    let raw = null;
+    try { raw = JSON.parse(String(reader.result || '')); } catch (err) { raw = null; }
+    if (!raw || !applyConfig(raw)) {
+      toast('无法导入：不是本工具导出的 JSON 配置文件', { error: true });
+      return;
+    }
+    toast('已导入配置' + (state.company ? '：' + state.company : ''));
+  };
+  reader.readAsText(file, 'utf-8');
+}
+
+/* ============================================================
+   Reset
+   ============================================================ */
+function resetApp() {
+  closeReset();
+  removeRefSilent();
+  state = Object.assign({}, DEFAULT_STATE);
+  exportState = { size: 2048, bg: 'transparent' };
+  ui.guides = true;
+  ui.grid = true;
+  applyUiToggles();
+  saveUi();
+  applyStateToControls();
+  render();
+  saveState();
+  toast('已恢复默认设置');
+}
+
+/* ============================================================
+   Sheet sizing & controls binding
+   ============================================================ */
+function fitSheet() {
+  const board = E.board;
+  const aw = Math.max(240, board.clientWidth - 32);
+  const ah = Math.max(240, board.clientHeight - 32);
+  const size = Math.max(200, Math.floor(Math.min(aw, ah, 860)));
+  E.sheet.style.width = size + 'px';
+  E.sheet.style.height = size + 'px';
+  E.sheet.style.setProperty('--grid-mm', (size * U / 1000).toFixed(2) + 'px');
+  const sp = document.querySelector('.stage-panel');
+  if (sp) sp.classList.toggle('is-narrow', sp.clientWidth < 520);
+}
+function setActiveNav(id) {
+  for (const b of $$('button', E.secNav)) b.classList.toggle('active', b.dataset.target === id);
+}
+function enableAgeIfTuning(key) {
+  if (!AGE_TUNE_KEYS.includes(key) || state.ageEnabled) return;
+  state.ageEnabled = true;
+  const cb = $('#ageEnabled', E.sections);
+  if (cb) cb.checked = true;
+  if (E.ageGroup) E.ageGroup.classList.remove('is-off');
+}
+function onSectionInput(e) {
+  const t = e.target;
+  if (!(t instanceof HTMLElement)) return;
+  if (t.matches('select[data-key]')) {
+    const key = t.dataset.key;
+    if (key in state) { state[key] = t.value; onEdited(); }
+    return;
+  }
+  if (t.matches('input[type="color"][data-key="color"]')) {
+    state.color = String(t.value || '').toUpperCase();
+    updateColorUI();
+    onEdited();
+    return;
+  }
+  if (t.matches('input.range[data-range]')) {
+    const key = t.dataset.range;
+    const d = ROW_DEFS[key];
+    if (!d) return;
+    const raw = parseFloat(t.value);
+    if (!Number.isFinite(raw)) return;
+    state[key] = clamp(raw, d.min, d.max);
+    enableAgeIfTuning(key);
+    const num = $(`input.num[data-key="${key}"]`, E.sections);
+    if (num && document.activeElement !== num) num.value = fmtVal(state[key], d.step);
+    setFill(t, state[key], d.min, d.max);
+    onEdited();
+    return;
+  }
+  if (t.matches('input.num[data-key]')) {
+    const key = t.dataset.key;
+    const d = ROW_DEFS[key];
+    if (!d) return;
+    const raw = parseFloat(t.value);
+    if (!Number.isFinite(raw)) return;
+    state[key] = clamp(raw, d.min, d.max);
+    enableAgeIfTuning(key);
+    const range = $(`input.range[data-range="${key}"]`, E.sections);
+    if (range) {
+      range.value = String(clamp(state[key], d.min, d.max));
+      setFill(range, state[key], d.min, d.max);
+    }
+    onEdited();
+  }
+}
+function onSectionChange(e) {
+  const t = e.target;
+  if (!(t instanceof HTMLElement)) return;
+  if (t.matches('select[data-key]')) {
+    const key = t.dataset.key;
+    if (key in state) { state[key] = t.value; onEdited(); }
+    return;
+  }
+  if (t.matches('input.num[data-key]')) {
+    const key = t.dataset.key;
+    const d = ROW_DEFS[key];
+    if (!d) return;
+    const raw = parseFloat(t.value);
+    state[key] = Number.isFinite(raw) ? clamp(raw, d.min, d.max) : state[key];
+    enableAgeIfTuning(key);
+    t.value = fmtVal(state[key], d.step);
+    syncRowRange(key);
+    onEdited();
+  }
+}
+function onSectionClick(e) {
+  const agePreset = e.target.closest ? e.target.closest('button[data-age-preset]') : null;
+  if (agePreset) {
+    applyAgePreset(agePreset.dataset.agePreset);
+    return;
+  }
+  const reseed = e.target.closest ? e.target.closest('button[data-age-action="reseed"]') : null;
+  if (reseed) {
+    reseedAge();
+    return;
+  }
+  const sw = e.target.closest ? e.target.closest('.swatch') : null;
+  if (sw) {
+    const hex = String(sw.dataset.color || '').toUpperCase();
+    if (/^#[0-9A-F]{6}$/.test(hex)) {
+      state.color = hex;
+      updateColorUI();
+      onEdited();
+    }
+  }
+}
+function onRefInput(e) {
+  const t = e.target;
+  if (!(t instanceof HTMLElement) || !hasRef()) return;
+  let key = '', rawVal = NaN;
+  if (t.matches('input[data-ref]')) {
+    key = t.dataset.ref;
+    rawVal = parseFloat(t.value);
+  } else if (t.matches('input[data-ref-range]')) {
+    key = t.dataset.refRange;
+    rawVal = parseFloat(t.value);
+  } else return;
+  const d = REF_DEFS[key];
+  if (!d || (ref.lock && key !== 'opacity')) return;
+  if (!Number.isFinite(rawVal)) return;
+  const v = clamp(rawVal, d.min, d.max);
+  if (key === 'opacity') {
+    ref.opacity = Math.round(v);
+  } else {
+    ref[key] = roundTo(Math.round(v / d.step) * d.step, 1);
+    ref.alignMode = 'manual';
+  }
+  applyRefStyle();
+  syncRefControls();
+  updateRefFileSub();
+  updateRefStatus();
+  saveRefSoon();
+}
+function onRefChange(e) {
+  const t = e.target;
+  if (!(t instanceof HTMLElement) || !t.matches('input[data-ref]')) return;
+  syncRefControls();
+  saveRefSoon();
+}
+function onDragEnter(e) {
+  if (!e.dataTransfer || !Array.from(e.dataTransfer.types || []).includes('Files')) return;
+  dragDepth++;
+  document.body.classList.add('is-dragging');
+}
+function onDragOver(e) {
+  if (!e.dataTransfer || !Array.from(e.dataTransfer.types || []).includes('Files')) return;
+  e.preventDefault();
+  try { e.dataTransfer.dropEffect = 'copy'; } catch (err) { /* ignore */ }
+}
+function onDragLeave(e) {
+  if (!e.dataTransfer || !Array.from(e.dataTransfer.types || []).includes('Files')) return;
+  dragDepth = Math.max(0, dragDepth - 1);
+  if (dragDepth === 0) document.body.classList.remove('is-dragging');
+}
+function onDrop(e) {
+  if (!e.dataTransfer) return;
+  e.preventDefault();
+  dragDepth = 0;
+  document.body.classList.remove('is-dragging');
+  const files = Array.from(e.dataTransfer.files || []);
+  const img = files.find((f) => String(f.type || '').startsWith('image/')) || files[0];
+  if (img) loadRefFile(img);
+  else toast('未检测到图片文件，请拖入 PNG / JPG 图片', { error: true });
+}
+function onPaste(e) {
+  const items = e.clipboardData && e.clipboardData.items;
+  if (!items) return;
+  for (const item of Array.from(items)) {
+    if (item.type && item.type.startsWith('image/')) {
+      const f = item.getAsFile();
+      if (f) {
+        e.preventDefault();
+        loadRefFile(f);
+        return;
+      }
+    }
+  }
+}
+function bindEvents() {
+  /* text fields */
+  for (const inp of [E.inputCompany, E.inputTitle, E.inputSubline, E.inputCode]) {
+    if (!inp) continue;
+    inp.addEventListener('input', () => {
+      state[inp.dataset.key] = inp.value;
+      onEdited();
+    });
+  }
+  /* text-visibility switches */
+  for (const cb of $$('input[type="checkbox"][data-key]')) {
+    cb.addEventListener('change', () => {
+      const key = cb.dataset.key;
+      state[key] = cb.checked;
+      if (key === 'showSub') E.fieldSub.classList.toggle('is-off', !cb.checked);
+      if (key === 'showCode') E.fieldCode.classList.toggle('is-off', !cb.checked);
+      if (key === 'ageEnabled') { if (E.ageGroup) E.ageGroup.classList.toggle('is-off', !cb.checked); }
+      onEdited();
+    });
+  }
+  /* parameter sections */
+  E.sections.addEventListener('input', onSectionInput);
+  E.sections.addEventListener('change', onSectionChange);
+  E.sections.addEventListener('click', onSectionClick);
+  /* presets */
+  E.presetGrid.addEventListener('click', (e) => {
+    const card = e.target.closest ? e.target.closest('.preset-card') : null;
+    if (!card) return;
+    loadPreset(card.dataset.preset);
+  });
+  /* reference buttons */
+  const pickRef = () => { E.refFile.value = ''; E.refFile.click(); };
+  E.btnUploadRef.addEventListener('click', pickRef);
+  E.refEmpty.addEventListener('click', pickRef);
+  E.refFile.addEventListener('change', () => {
+    const f = (E.refFile.files && E.refFile.files[0]) || null;
+    if (f) loadRefFile(f);
+    E.refFile.value = '';
+  });
+  E.btnFitRef.addEventListener('click', () => { alignRef(); });
+  E.refAlign.addEventListener('click', () => { alignRef(); });
+  E.refFit.addEventListener('click', () => { fitRef(); });
+  E.refReset.addEventListener('click', () => { resetRef(); });
+  E.refRemove.addEventListener('click', removeRef);
+  E.refShow.addEventListener('click', toggleRefShow);
+  E.refLock.addEventListener('click', toggleRefLock);
+  E.refPanel.addEventListener('input', onRefInput);
+  E.refPanel.addEventListener('change', onRefChange);
+  /* sheet interactions */
+  E.sheet.addEventListener('pointerdown', onSheetPointerDown);
+  E.sheet.addEventListener('pointermove', onSheetPointerMove);
+  E.sheet.addEventListener('pointerup', onSheetPointerUp);
+  E.sheet.addEventListener('pointercancel', onSheetPointerUp);
+  E.sheet.addEventListener('wheel', onSheetWheel, { passive: false });
+  /* drag & drop / paste / keyboard */
+  document.addEventListener('dragenter', onDragEnter);
+  document.addEventListener('dragover', onDragOver);
+  document.addEventListener('dragleave', onDragLeave);
+  document.addEventListener('drop', onDrop);
+  document.addEventListener('paste', onPaste);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (!E.exportModal.hidden) { e.preventDefault(); closeExport(); }
+      else if (!E.resetModal.hidden) { e.preventDefault(); closeReset(); }
+    }
+  });
+  /* view toggles */
+  E.btnGuides.addEventListener('click', () => { ui.guides = !ui.guides; applyUiToggles(); saveUi(); });
+  E.btnGrid.addEventListener('click', () => { ui.grid = !ui.grid; applyUiToggles(); saveUi(); });
+  /* section nav */
+  E.secNav.addEventListener('click', (e) => {
+    const btn = e.target.closest ? e.target.closest('button[data-target]') : null;
+    if (!btn) return;
+    const target = document.getElementById(btn.dataset.target);
+    if (!target) return;
+    setActiveNav(btn.dataset.target);
+    navLockUntil = performance.now() + 700;
+    target.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  });
+  const rp = document.querySelector('.right-panel');
+  if (rp) {
+    rp.addEventListener('scroll', () => {
+      if (performance.now() < navLockUntil) return;
+      const top = rp.getBoundingClientRect().top + 100;
+      let cur = '';
+      for (const sec of $$('.sec', E.sections)) {
+        if (sec.getBoundingClientRect().top <= top) cur = sec.id;
+      }
+      if (cur) setActiveNav(cur);
+    }, { passive: true });
+  }
+  /* export modal */
+  E.btnExport.addEventListener('click', openExport);
+  if (E.btnExport2) E.btnExport2.addEventListener('click', openExport);
+  E.exportClose.addEventListener('click', closeExport);
+  E.exportModal.addEventListener('click', (e) => { if (e.target === E.exportModal) closeExport(); });
+  E.exportSizes.addEventListener('click', (e) => {
+    const btn = e.target.closest ? e.target.closest('.size-opt') : null;
+    if (!btn) return;
+    exportState.size = Number(btn.dataset.size) || 2048;
+    updateExportUI();
+  });
+  E.exportBg.addEventListener('click', (e) => {
+    const btn = e.target.closest ? e.target.closest('button[data-bg]') : null;
+    if (!btn) return;
+    exportState.bg = btn.dataset.bg === 'white' ? 'white' : 'transparent';
+    updateExportUI();
+  });
+  E.btnDownload.addEventListener('click', downloadPng);
+  E.btnCopy.addEventListener('click', copyPng);
+  /* config backup */
+  E.btnExportCfg.addEventListener('click', exportConfig);
+  E.btnImportCfg.addEventListener('click', () => { E.cfgFile.value = ''; E.cfgFile.click(); });
+  E.cfgFile.addEventListener('change', () => {
+    const f = (E.cfgFile.files && E.cfgFile.files[0]) || null;
+    if (f) importConfigFile(f);
+    E.cfgFile.value = '';
+  });
+  /* reset modal */
+  E.btnReset.addEventListener('click', openReset);
+  E.resetClose.addEventListener('click', closeReset);
+  E.btnCancelReset.addEventListener('click', closeReset);
+  E.btnConfirmReset.addEventListener('click', resetApp);
+  E.resetModal.addEventListener('click', (e) => { if (e.target === E.resetModal) closeReset(); });
+  /* resize */
+  window.addEventListener('resize', fitSheet);
+  if (window.ResizeObserver) {
+    const ro = new ResizeObserver(() => fitSheet());
+    ro.observe(E.board);
+    const sp = document.querySelector('.stage-panel');
+    if (sp) ro.observe(sp);
+  }
+}
+
+/* ============================================================
+   Boot
+   ============================================================ */
+function init() {
+  for (const id of ['saveState', 'btnReset', 'btnExport', 'presetGrid', 'inputCompany', 'inputTitle', 'inputSubline', 'inputCode', 'fieldSub', 'fieldCode', 'companyMeta', 'refEmpty', 'refPanel', 'refThumb', 'refFileName', 'refFileSub', 'refRemove', 'refAlign', 'refFit', 'refShow', 'refLock', 'refReset', 'refFile', 'refImg', 'btnUploadRef', 'btnFitRef', 'btnGuides', 'btnGrid', 'board', 'sheet', 'gridLayer', 'sealCanvas', 'guidesSvg', 'guideOuter', 'guideInner', 'guideArc', 'secNav', 'sections', 'btnExport2', 'exportModal', 'exportClose', 'exportPreview', 'exportPreviewWrap', 'exportMeta', 'exportSizes', 'exportBg', 'exportDimension', 'exportDpi', 'exportFilename', 'btnDownload', 'btnCopy', 'btnExportCfg', 'btnImportCfg', 'cfgFile', 'resetModal', 'resetClose', 'btnCancelReset', 'btnConfirmReset', 'toast', 'stageDot', 'stageStatus']) {
+    E[id] = document.getElementById(id);
+  }
+  buildSections();
+  cacheDynamicEls();
+  buildPresets();
+  buildExportSizes();
+  const hadSaved = loadStored();
+  E.sealCanvas.width = PREVIEW_PX;
+  E.sealCanvas.height = PREVIEW_PX;
+  fitSheet();
+  applyStateToControls();
+  applyUiToggles();
+  render();
+  bindEvents();
+  restoreRef();
+  if (hadSaved) {
+    E.saveState.classList.add('is-saving');
+    E.saveState.textContent = '已恢复上次编辑';
+    stateTimer = setTimeout(() => {
+      E.saveState.classList.remove('is-saving');
+      E.saveState.textContent = '自动保存已开启';
+    }, 1800);
+  }
+  window.SealApp = {
+    version: '1.1',
+    getState() { return cloneState(state); },
+    getPresets() {
+      return PRESETS.map((p) => ({ id: p.spec.id, name: p.spec.name, desc: p.spec.desc, tag: p.spec.tag }));
+    },
+    buildLayout(input) { return buildLayout(normalizeState(input || state)); },
+    evaluateLayout(input) {
+      const l = buildLayout(normalizeState(input || state));
+      return { warn: l.warn, meta: l.meta };
+    },
+    setState(patch) {
+      if (patch && typeof patch === 'object') {
+        const allowed = new Set(Object.keys(BASE_STATE));
+        for (const k of Object.keys(patch)) {
+          if (allowed.has(k)) state[k] = patch[k];
+        }
+        state = normalizeState(state);
+        applyStateToControls();
+        render();
+        saveState();
+      }
+      return cloneState(state);
+    },
+    loadPreset(id, opts) { return loadPreset(id, opts); },
+    getLayout() { return layout; },
+    render() { render(); },
+    exportPNG(size, bg) { return buildExportPngBlob(size, bg); },
+    getExportFilename(size) { return exportFilename(size); },
+    getConfig() { return getConfig(); },
+    applyConfig(raw) { return applyConfig(raw); },
+    exportConfig() { exportConfig(); },
+    getRef() {
+      const out = Object.assign({}, ref);
+      out.dataUrl = ref.dataUrl ? '[data-url]' : '';
+      return out;
+    },
+  };
+}
+
+init();
+
+</script>
+</body>
+</html>
