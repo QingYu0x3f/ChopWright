@@ -119,6 +119,7 @@ button:focus-visible { outline: 2px solid #d9a35a; outline-offset: 2px; }
   color: #e9e3d8; background: rgba(255, 255, 255, .045); border-color: rgba(255, 255, 255, .14);
 }
 .btn-ghost:hover { background: rgba(255, 255, 255, .1); color: #fff; }
+.btn-ghost:disabled { opacity: .38; cursor: not-allowed; background: transparent; }
 .btn-light {
   color: #3c3630; background: #fff; border-color: #ddd6c9;
   box-shadow: 0 1px 2px rgba(60, 45, 25, .06);
@@ -652,6 +653,19 @@ body.is-dragging .drop-overlay { opacity: 1; }
 .confirm-modal p { margin-top: 9px; font-size: 12px; line-height: 1.85; color: #6b6459; }
 .confirm-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
 .confirm-actions .btn { height: 38px; padding: 0 16px; }
+
+/* ---- reference parameter extraction modal ---- */
+.extract-modal { width: min(460px, 100%); padding: 24px 26px 22px; }
+.extract-modal h2 { font-family: var(--font-serif); font-size: 20px; letter-spacing: .08em; color: #282420; }
+.extract-note { margin-top: 8px; font-size: 12px; line-height: 1.8; color: #6b6459; }
+.extract-list { margin-top: 14px; max-height: min(320px, 46vh); overflow-y: auto; border: 1px solid #e8e2d8; border-radius: 10px; background: #faf7f1; padding: 6px 10px; }
+.extract-row { display: flex; align-items: center; gap: 10px; padding: 7px 4px; font-size: 13px; color: #2c2823; border-bottom: 1px dashed #e8e2d8; cursor: pointer; }
+.extract-row:last-child { border-bottom: none; }
+.extract-row input[type="checkbox"] { accent-color: #b3401f; width: 15px; height: 15px; flex: none; }
+.extract-name { flex: 1; }
+.extract-val { font-variant-numeric: tabular-nums; color: #8a4b18; font-weight: 600; }
+.extract-empty { padding: 14px 6px; font-size: 12.5px; line-height: 1.8; color: #6b6459; }
+.extract-foot { margin-top: 10px; font-size: 11px; line-height: 1.75; color: #8a8175; }
 .toast {
   position: fixed; left: 50%; bottom: 28px; z-index: 300; max-width: min(90vw, 480px);
   padding: 10px 16px; border-radius: 11px; text-align: center;
@@ -769,6 +783,8 @@ body.is-dragging .drop-overlay { opacity: 1; }
     <symbol id="i-align" viewBox="0 0 24 24"><path d="M4 8.5V4h4.5M15.5 4H20v4.5M20 15.5V20h-4.5M8.5 20H4v-4.5"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></symbol>
     <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 8.5V4h4.5M15.5 4H20v4.5M20 15.5V20h-4.5M8.5 20H4v-4.5"/><rect x="8.6" y="8.6" width="6.8" height="6.8" rx="1.2"/></symbol>
     <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3.6L2.9 19.6h18.2L12 3.6Z"/><path d="M12 9.4v4.4"/><circle cx="12" cy="16.6" r=".95" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8.5 5.5L4 10l4.5 4.5"/><path d="M4 10h9.2a6.4 6.4 0 0 1 6.4 6.4v2.1"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="M15.5 5.5L20 10l-4.5 4.5"/><path d="M20 10h-9.2a6.4 6.4 0 0 0-6.4 6.4v2.1"/></symbol>
   </defs>
 </svg>
 
@@ -785,6 +801,12 @@ body.is-dragging .drop-overlay { opacity: 1; }
     </div>
     <div class="topbar-right">
       <span class="save-state" id="saveState">自动保存已开启</span>
+      <button class="btn btn-ghost btn-undo" id="btnUndo" data-testid="btn-undo" type="button" title="撤销上一步（Ctrl+Z）" disabled>
+        <svg class="icon" aria-hidden="true"><use href="#i-undo"></use></svg><span class="btn-text">撤销</span>
+      </button>
+      <button class="btn btn-ghost btn-redo" id="btnRedo" data-testid="btn-redo" type="button" title="重做（Ctrl+Y / Ctrl+Shift+Z）" disabled>
+        <svg class="icon" aria-hidden="true"><use href="#i-redo"></use></svg><span class="btn-text">重做</span>
+      </button>
       <button class="btn btn-ghost btn-reset" id="btnReset" data-testid="btn-reset" type="button" title="恢复默认设置">
         <svg class="icon" aria-hidden="true"><use href="#i-reset"></use></svg><span class="btn-text">重置</span>
       </button>
@@ -903,6 +925,7 @@ body.is-dragging .drop-overlay { opacity: 1; }
         <div class="stage-tools">
           <button class="tool-btn" id="btnUploadRef" data-testid="btn-upload-ref" type="button"><svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg>上传参考图</button>
           <button class="tool-btn" id="btnFitRef" data-testid="btn-fit-ref" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-align"></use></svg>对齐参考图</button>
+          <button class="tool-btn" id="btnExtract" data-testid="btn-extract" type="button" disabled title="从参考图中识别外环粗细、字号、位置等几何参数"><svg class="icon" aria-hidden="true"><use href="#i-target"></use></svg>描摹参数</button>
           <span class="tool-sep" aria-hidden="true"></span>
           <button class="tool-btn" id="btnGuides" data-testid="btn-toggle-guides" type="button" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-guides"></use></svg>辅助线</button>
           <button class="tool-btn" id="btnGrid" data-testid="btn-toggle-grid" type="button" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg>网格</button>
@@ -1008,7 +1031,7 @@ body.is-dragging .drop-overlay { opacity: 1; }
           <button class="btn btn-primary" id="btnDownload" data-testid="btn-export-download" type="button"><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>下载 PNG</button>
           <button class="btn btn-light" id="btnCopy" data-testid="btn-export-copy" type="button"><svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg>复制到剪贴板</button>
         </div>
-        <p class="export-note">PNG 内已写入 DPI 信息，插入 Word 后物理尺寸即约 Ø42mm；如文档中显示偏大或偏小，可在 Word 里锁定纵横比后手动设置宽度。透明底叠加在深色背景上时颜色会显得偏暗，属正常现象。</p>
+        <p class="export-note">PNG 内已写入 DPI 信息，插入 Word 后物理尺寸即约当前设定的外径；如文档中显示偏大或偏小，可在 Word 里锁定纵横比后手动设置宽度。透明底叠加在深色背景上时颜色会显得偏暗，属正常现象。</p>
       </div>
     </div>
   </div>
@@ -1028,6 +1051,21 @@ body.is-dragging .drop-overlay { opacity: 1; }
   </div>
 </div>
 
+<!-- Reference parameter extraction modal -->
+<div class="modal-backdrop" id="extractModal" data-testid="extract-modal" hidden>
+  <div class="modal extract-modal" role="dialog" aria-modal="true" aria-labelledby="extractTitle">
+    <button class="modal-x" id="extractClose" data-testid="extract-close" type="button" title="关闭" aria-label="关闭描摹参数"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+    <h2 id="extractTitle">从参考图描摹参数</h2>
+    <p class="extract-note" id="extractNote">正在分析参考图…</p>
+    <div class="extract-list" id="extractList" data-testid="extract-list"></div>
+    <p class="extract-foot">按当前「印章外径」换算毫米值——如外径未按实物设定，间距与字号会同比偏差。字体、笔画粗细与字宽比例需手动微调。</p>
+    <div class="confirm-actions">
+      <button class="btn btn-light" id="btnCancelExtract" data-testid="btn-cancel-extract" type="button">取消</button>
+      <button class="btn btn-primary" id="btnApplyExtract" data-testid="btn-apply-extract" type="button"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>应用所选</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <noscript><div style="padding:16px;text-align:center;background:#fff3cd;color:#664d03;font-family:sans-serif">本工具需要启用 JavaScript 才能绘制与导出公章。</div></noscript>
 
@@ -1037,10 +1075,13 @@ body.is-dragging .drop-overlay { opacity: 1; }
    ============================================================ */
 'use strict';
 
-const SEAL_D = 42;                 // fixed seal diameter (mm), all reference seals are 42mm
+const SEAL_D = 42;                 // default seal diameter (mm); reference seals are all 42mm
+const SEAL_D_MIN = 30, SEAL_D_MAX = 48;
 const R_DESIGN = 450;              // outer ring radius in the 1000×1000 design canvas
-const U = (2 * R_DESIGN) / SEAL_D; // design units per millimetre = 21.428571
-const SHEET_MM = 1000 / U;         // physical width represented by the design canvas ≈ 46.667mm
+/* design units per millimetre — depends on the chosen seal diameter so the
+   outer edge always lands on R_DESIGN regardless of Ø30–48mm */
+const sealDOf = (st) => clamp((st && Number(st.sealD)) || SEAL_D, SEAL_D_MIN, SEAL_D_MAX);
+const unitScale = (st) => (2 * R_DESIGN) / sealDOf(st);
 const PREVIEW_PX = 1200;
 const TILE_CAP = 96;
 
@@ -1099,6 +1140,7 @@ const ROW_DEFS = {
   codeSpacing: { label: '文字间距', min: -0.5, max: 3, step: 0.05, unit: 'mm', hint: '数字之间的墨迹空隙；越小越紧凑。' },
   codeRadius: { label: '弧形半径', min: 14, max: 20, step: 0.1, unit: 'mm', hint: '编号字心到圆心的距离；越大越贴近外环。' },
 
+  sealD: { label: '印章外径', min: 30, max: 48, step: 0.5, unit: 'mm', hint: '成品章外径；示例预设按 Ø42mm 设计。更改外径后，字号、间距等仍按真实毫米计——小章通常需要适当调小字号。' },
   ringWidth: { label: '外环粗细', min: 0.4, max: 4, step: 0.05, unit: 'mm', hint: '圆环线条的宽度；常用值 1.0–1.3mm。' },
   starSize: { label: '五角星大小', min: 2, max: 10, step: 0.05, unit: 'mm', hint: '五角星外接圆半径；常用值 5.7–6.8mm。' },
   starX: { label: '五角星水平偏移', min: -6, max: 6, step: 0.1, unit: 'mm' },
@@ -1127,6 +1169,7 @@ const BASE_STATE = {
   titleFont: 'SimSun', titleFontSize: 7.9, titleWeight: 55, titleSpacing: 0.75, titleWidth: 60, titleX: 0, titleY: 9.6,
   subFontSize: 5.0, subWeight: 20, subSpacing: 1.6, subWidth: 84, subX: 0, subY: 7.5,
   codeFont: 'SimSun', codeFontSize: 2.9, codeWeight: 15, codeSpacing: 1.0, codeRadius: 17.7,
+  sealD: 42,
   ringWidth: 1.45, starSize: 6.15, starX: 0, starY: 0, color: '#D03245',
   ageEnabled: false, ageStrength: 58, ageMottle: 50, ageGrain: 48, ageDropout: 30, ageRough: 42, ageSeed: 2026,
 };
@@ -1344,7 +1387,7 @@ function buildPresetState(spec) {
   state.arcFont = 'SimSun';
   state.titleFont = 'SimSun';
   state.codeFont = 'SimSun';
-  const ringInner = 21 - state.ringWidth;
+  const ringInner = sealDOf(state) / 2 - state.ringWidth;
 
   if (spec.companyTarget && spec.company) {
     const c = spec.companyTarget;
@@ -1525,9 +1568,10 @@ function maxStarPenetration(obbs, tris) {
    ============================================================ */
 function buildLayout(st, opts = {}) {
   const ppmCap = opts.ppm || 48;
-  const ringInner = 21 - st.ringWidth;
+  const sealD = sealDOf(st);
+  const ringInner = sealD / 2 - st.ringWidth;
   const layout = {
-    st, color: st.color, ringInner,
+    st, color: st.color, sealD, ringInner,
     star: { xMm: st.starX, yMm: st.starY, rMm: st.starSize },
     company: null, rows: [], code: null,
     warn: { arc: [], bottom: [], code: [], core: [] },
@@ -1759,25 +1803,25 @@ function analyzeLayout(layout) {
 /* ============================================================
    Rendering: draw a pure white mask, then tint the entire layer
    ============================================================ */
-function drawGlyphOnLayer(ctx, g) {
+function drawGlyphOnLayer(ctx, g, u) {
   if (g.blank || !g.tile) return;
-  const d = U / g.ppm;
+  const d = u / g.ppm;
   const dw = g.wPx * d, dh = g.hPx * d;
   ctx.save();
-  ctx.translate(500 + g.mx * U, 500 + g.my * U);
+  ctx.translate(500 + g.mx * u, 500 + g.my * u);
   ctx.rotate(g.rot);
   ctx.drawImage(g.tile, -dw / 2, -dh / 2, dw, dh);
   ctx.restore();
 }
 
-function drawStarOnLayer(ctx, layout) {
+function drawStarOnLayer(ctx, layout, u) {
   const s = layout.star;
-  const cx = 500 + s.xMm * U;
-  const cy = 500 + s.yMm * U;
+  const cx = 500 + s.xMm * u;
+  const cy = 500 + s.yMm * u;
   ctx.beginPath();
   for (let i = 0; i < 10; i++) {
     const a = (-90 + i * 36) * Math.PI / 180;
-    const r = (i % 2 === 0 ? s.rMm : s.rMm * 0.382) * U;
+    const r = (i % 2 === 0 ? s.rMm : s.rMm * 0.382) * u;
     const x = cx + r * Math.cos(a);
     const y = cy + r * Math.sin(a);
     if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
@@ -1908,7 +1952,7 @@ function applyAgedInk(ctx, sizePx, layout, tight) {
   if (p.S <= 0.001) return;
   const nz = getAgeNoise(st.ageSeed);
   const F = nz.fields;
-  const spanMm = tight ? SEAL_D : SHEET_MM;
+  const spanMm = tight ? sealDOf(st) : 1000 / unitScale(st);
   const pxPerMm = sizePx / spanMm;
   const half = sizePx / 2;
   let cov = null;
@@ -1987,22 +2031,23 @@ function drawSealLayer(ctx, sizePx, layout, opts = {}) {
   ctx.strokeStyle = '#ffffff';
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
+  const u = unitScale(layout.st);
 
   // outer ring (centreline radius)
-  ctx.lineWidth = layout.st.ringWidth * U;
+  ctx.lineWidth = layout.st.ringWidth * u;
   ctx.beginPath();
-  ctx.arc(500, 500, (21 - layout.st.ringWidth / 2) * U, 0, Math.PI * 2);
+  ctx.arc(500, 500, (sealDOf(layout.st) / 2 - layout.st.ringWidth / 2) * u, 0, Math.PI * 2);
   ctx.stroke();
 
   // five-pointed star
-  drawStarOnLayer(ctx, layout);
+  drawStarOnLayer(ctx, layout, u);
 
   // ring name
-  if (layout.company) for (const g of layout.company.glyphs) drawGlyphOnLayer(ctx, g);
+  if (layout.company) for (const g of layout.company.glyphs) drawGlyphOnLayer(ctx, g, u);
   // horizontal rows
-  for (const r of layout.rows) for (const g of r.glyphs) drawGlyphOnLayer(ctx, g);
+  for (const r of layout.rows) for (const g of r.glyphs) drawGlyphOnLayer(ctx, g, u);
   // bottom arc digits
-  if (layout.code) for (const g of layout.code.glyphs) drawGlyphOnLayer(ctx, g);
+  if (layout.code) for (const g of layout.code.glyphs) drawGlyphOnLayer(ctx, g, u);
 
   ctx.restore();
 
@@ -2059,8 +2104,444 @@ function injectPngDpi(arrayBuffer, pixelsPerMeter) {
   return out.buffer;
 }
 
-function exportDpiFor(sizePx) {
-  return Math.round(sizePx * 25.4 / SEAL_D);
+function exportDpiFor(sizePx, st) {
+  return Math.round(sizePx * 25.4 / sealDOf(st));
+}
+
+/* ============================================================
+   Reference-image parameter extraction ("描摹参数")
+   Red-mask → geometric measurements in seal-mm coordinates, then a
+   suggestion list the UI presents for selective apply. No OCR: text
+   content, fonts, stroke weight and glyph aspect must be tuned by hand.
+   ============================================================ */
+const EXTRACT_DEFS = {
+  ringWidth:    { label: '外环粗细',       unit: 'mm' },
+  starSize:     { label: '五角星大小',     unit: 'mm' },
+  starX:        { label: '五角星水平偏移', unit: 'mm' },
+  starY:        { label: '五角星垂直偏移', unit: 'mm' },
+  arcGap:       { label: '环形文字距外环', unit: 'mm' },
+  arcFontSize:  { label: '环形文字字号',   unit: 'mm' },
+  arcSpacing:   { label: '环形文字间距',   unit: 'mm' },
+  titleY:       { label: '底行垂直位置',   unit: 'mm' },
+  titleFontSize:{ label: '底行字号',       unit: 'mm' },
+  titleX:       { label: '底行水平位置',   unit: 'mm' },
+  subY:         { label: '内圈附文 Y',     unit: 'mm' },
+  subFontSize:  { label: '内圈附文字号',   unit: 'mm' },
+  codeRadius:   { label: '编号弧半径',     unit: 'mm' },
+  codeFontSize: { label: '编号字号',       unit: 'mm' },
+};
+
+function extractRow(key, value, note) {
+  if (!Number.isFinite(value)) return null;
+  return { key, value: roundField(key, value), note: note || '' };
+}
+
+function analyzeRefGeometry(img, st, rotationRad) {
+  const sealD = sealDOf(st);
+  const half = sealD / 2;
+  const natW = img.naturalWidth || img.width || 0;
+  const natH = img.naturalHeight || img.height || 0;
+  if (!natW || !natH) return { error: 'empty-image' };
+
+  /* Analysis canvas: ≤1200px on the long side, upright-rotated by the
+     reference's display rotation so pixel space matches the layout frame. */
+  const scale = Math.min(1, 1200 / Math.max(natW, natH));
+  const w = Math.max(2, Math.round(natW * scale));
+  const h = Math.max(2, Math.round(natH * scale));
+  const diag = Math.ceil(Math.hypot(w, h)) + 4;
+  const cv = document.createElement('canvas');
+  cv.width = diag; cv.height = diag;
+  const ctx = cv.getContext('2d', { willReadFrequently: true });
+  ctx.translate(diag / 2, diag / 2);
+  if (rotationRad) ctx.rotate(-rotationRad);
+  ctx.drawImage(img, -w / 2, -h / 2, w, h);
+  const W = diag, H = diag;
+  const data = ctx.getImageData(0, 0, W, H).data;
+
+  /* red mask (same thresholds as ref auto-detect) */
+  const mask = new Uint8Array(W * H);
+  let count = 0, minX = W, minY = H, maxX = -1, maxY = -1;
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const i = (y * W + x) * 4;
+      const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
+      if (a > 30 && r > 105 && r - g > 30 && r - b > 22) {
+        mask[y * W + x] = 1; count++;
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+  if (count < 250 || maxX - minX < W * 0.1) return { error: 'no-red-seal' };
+  const cx = (minX + maxX + 1) / 2, cy = (minY + maxY + 1) / 2;
+  const ringRpx = Math.max(maxX - minX, maxY - minY) / 2;
+  const pxPerMm = ringRpx / half;   /* scale locked to current outer diameter */
+
+  /* pass 2: polar coordinates in seal-mm for every red pixel */
+  const maskToP = new Int32Array(W * H).fill(-1);
+  const rMm = new Float32Array(count), angD = new Float32Array(count);
+  const px = new Float32Array(count), py = new Float32Array(count);
+  const pixIdx = new Int32Array(count);
+  let p = 0;
+  for (let y = minY; y <= maxY; y++) {
+    const rowOff = y * W;
+    for (let x = minX; x <= maxX; x++) {
+      if (!mask[rowOff + x]) continue;
+      const dx = x - cx, dy = y - cy;
+      rMm[p] = Math.hypot(dx, dy) / pxPerMm;
+      let a = Math.atan2(dy, dx) * 180 / Math.PI;
+      if (a < 0) a += 360;                    /* 0°=right, 90°=bottom, 180°=left, 270°=top */
+      angD[p] = a;
+      px[p] = dx / pxPerMm; py[p] = dy / pxPerMm;
+      pixIdx[p] = y * W + x;
+      maskToP[y * W + x] = p;
+      p++;
+    }
+  }
+  const N = p;
+
+  /* ---- outer ring: peak band in the radial histogram ---- */
+  const BIN = 0.05;
+  const nBins = Math.ceil(half / BIN) + 2;
+  const radial = new Int32Array(nBins);
+  for (let i = 0; i < N; i++) { const b = Math.round(rMm[i] / BIN); if (b < nBins) radial[b]++; }
+  const lo0 = Math.floor(half * 0.80 / BIN), hi0 = Math.ceil(half / BIN);
+  let peakBin = -1, peakC = 0;
+  for (let b = lo0; b <= hi0 && b < nBins; b++) if (radial[b] > peakC) { peakC = radial[b]; peakBin = b; }
+  let rLo = peakBin, rHi = peakBin;
+  while (rLo > 1 && radial[rLo - 1] >= peakC * 0.25) rLo--;
+  while (rHi < nBins - 2 && radial[rHi + 1] >= peakC * 0.25) rHi++;
+  const ringWidthMm = (rHi - rLo + 1) * BIN;
+  const ringInner = half - ringWidthMm;
+  const rows = [];
+  if (ringWidthMm >= 0.4 && ringWidthMm <= 4) {
+    rows.push(extractRow('ringWidth', ringWidthMm));
+  }
+
+  /* ---- star: flood-filled blob grown from the centre (text can overlap the
+     bottom sector angles and y-range of the star region, but never touches it) ---- */
+  const starLimit = Math.min(9, ringInner - 2.5);
+  const isStar = new Uint8Array(N);
+  {
+    const queue = new Int32Array(N);
+    let qHead = 0, qTail = 0;
+    for (let i = 0; i < N; i++) {
+      if (rMm[i] < 4.2) { isStar[i] = 1; queue[qTail++] = i; }
+    }
+    while (qHead < qTail) {
+      const i = queue[qHead++];
+      const idx = pixIdx[i], x0 = idx % W;
+      for (let k = 0; k < 4; k++) {
+        const nx = x0 + (k === 0 ? 1 : k === 1 ? -1 : 0);
+        const ny = (idx / W | 0) + (k === 2 ? 1 : k === 3 ? -1 : 0);
+        if (nx < 0 || nx >= W || ny < 0 || ny >= H) continue;
+        const j = maskToP[ny * W + nx];
+        if (j < 0 || isStar[j] || rMm[j] > starLimit) continue;
+        isStar[j] = 1;
+        queue[qTail++] = j;
+      }
+    }
+  }
+  let sx = 0, sy = 0, sn = 0, starMaxR = 0;
+  for (let i = 0; i < N; i++) {
+    if (!isStar[i]) continue;
+    sx += px[i]; sy += py[i]; sn++;
+  }
+  let starR = 0;
+  if (sn >= 60) {
+    sx /= sn; sy /= sn;
+    for (let i = 0; i < N; i++) {
+      if (!isStar[i]) continue;
+      const d = Math.hypot(px[i] - sx, py[i] - sy);
+      if (d > starMaxR) starMaxR = d;
+    }
+    starR = Math.max(starMaxR, 1.5);
+    rows.push(extractRow('starSize', starMaxR));
+    if (Math.abs(sx) >= 0.2) rows.push(extractRow('starX', sx));
+    if (Math.abs(sy) >= 0.2) rows.push(extractRow('starY', sy));
+  }
+
+  /* ---- arc company band: outside bottom sector, between star and ring ---- */
+  const mArc = measureTextSet(st.arcFont, st.company || '示例');
+  const arcLo = (sn >= 60 ? starR + 1.5 : half * 0.55);
+  const arcHi = ringInner - 0.3;
+  const arcAng = new Int32Array(360);
+  const arcRmin = new Float32Array(360).fill(1e9);
+  const arcRmax = new Float32Array(360).fill(-1e9);
+  let arcN = 0, arcRsum = 0;
+  for (let i = 0; i < N; i++) {
+    const r = rMm[i];
+    if (r < arcLo || r > arcHi) continue;
+    if (isStar[i]) continue;
+    const a = angD[i];
+    if (a > 40 && a < 140) continue;
+    const bin = Math.min(359, Math.max(0, Math.round(a)));
+    arcAng[bin]++;
+    if (r < arcRmin[bin]) arcRmin[bin] = r;
+    if (r > arcRmax[bin]) arcRmax[bin] = r;
+    arcN++; arcRsum += r;
+  }
+  /* span with <4° gaps bridged (broken strokes) */
+  let spanDeg = 0;
+  let arcRunFrom = -1, arcRunTo = -1;
+  {
+    /* scan from the bottom-exclusion midpoint (90°) so the arc band reads as
+       one contiguous run; bridge gaps ≤ 4° (broken strokes / faded ink) */
+    let run = 0, best = 0, gap = 0;
+    let runFrom = -1;
+    for (let k = 0; k < 360; k++) {
+      const b = (k + 90) % 360;
+      if (arcAng[b] > 0) {
+        if (run === 0) runFrom = k;
+        run += 1 + gap; gap = 0;
+        if (run > best) { best = run; arcRunFrom = runFrom; arcRunTo = k; }
+      }
+      else if (run > 0) { gap++; if (gap > 4) { run = 0; gap = 0; } }
+    }
+    spanDeg = best;
+  }
+  let arcInkH = 0;
+  {
+    const hs = [];
+    for (let b = 0; b < 360; b++) if (arcAng[b] >= 3) hs.push(arcRmax[b] - arcRmin[b]);
+    if (hs.length >= 12) {
+      hs.sort((x, y) => x - y);
+      arcInkH = hs[Math.floor(hs.length * 0.9)];   /* p90: most strokes span the full glyph height; thin horizontal strokes span only stroke width */
+    }
+  }
+  const arcOk = spanDeg >= 40 && arcN >= 400;
+  let arcBandLo = 0;
+  const arcRadiusMm = arcN > 0 ? arcRsum / arcN : 0;
+  if (arcOk && arcInkH >= 1.5) arcBandLo = arcRadiusMm - arcInkH / 2 - 0.4;
+  if (arcOk && arcInkH >= 1.5) {
+    const radiusMm = arcRadiusMm;
+    rows.push(extractRow('arcGap', ringInner - radiusMm - arcInkH / 2));
+    rows.push(extractRow('arcFontSize', arcInkH / (mArc.avgH + 0.00064 * st.arcWeight)));
+    const n = Math.max(1, mArc.count);
+    const pitch = spanDeg * Math.PI / 180 * radiusMm / n;
+    rows.push(extractRow('arcSpacing', pitch - arcInkH * (mArc.avgW / mArc.avgH) * (st.arcWidth / 100), `跨度 ${spanDeg.toFixed(0)}°、${n} 字`));
+  }
+
+  /* ---- bottom rows + anti-counterfeit code: y-histogram clusters ---- */
+  /* The arc band's end glyphs bleed into the bottom sector at its angular
+     edges (both measured endpoints); protect ±14° around each endpoint so
+     row clustering never welds them onto the real text rows. */
+  const cycDiff = (x, y) => { const d = Math.abs(x - y) % 360; return d > 180 ? 360 - d : d; };
+  const sA = (arcRunFrom + 90) % 360, eA = (arcRunTo + 90) % 360;
+  const inProt = (a) => arcRunFrom >= 0 && (cycDiff(a, sA) <= 14 || cycDiff(a, eA) <= 14);
+  const titleHi = ringInner - 0.4;
+  const yBin = 0.25;
+  const yBins = Math.ceil(20 / yBin);
+  const yHist = new Int32Array(yBins + 1);
+  const yPts = [];
+  for (let i = 0; i < N; i++) {
+    const r = rMm[i];
+    if (r < 1.5 || r > titleHi) continue;
+    if (isStar[i]) continue;
+    const a = angD[i];
+    if (a < 40 || a > 140) continue;
+    if (inProt(a)) continue;
+    /* the arc band's two arms reach into the bottom window just outside the
+       40-130 exclusion (measured: 40-56° and 124-140° at band radii); mask
+       them so they cannot weld the sub/title rows together */
+    if (arcBandLo && r > arcBandLo - 0.4 && (a <= 56 || a >= 124)) continue;
+    const yv = py[i];
+    if (yv < 0.5 || yv > 20) continue;
+    yHist[Math.min(yBins, Math.round(yv / yBin))]++;
+    yPts.push([px[i], py[i]]);
+  }
+  /* cluster: merge consecutive filled bins (gap ≤ 2 bins = 0.5mm) */
+  const clusters = [];
+  {
+    let cur = null;
+    for (let b = 0; b <= yBins + 1; b++) {
+      const filled = b <= yBins && yHist[b] >= 2;
+      if (filled) {
+        if (!cur) cur = { from: b, to: b, cnt: 0 };
+        else cur.to = b;
+        cur.cnt += yHist[b];
+      } else if (cur && b > cur.to + 2) {
+        clusters.push(cur); cur = null;
+      }
+    }
+    if (cur) clusters.push(cur);
+  }
+  /* split merged rows: a narrow row pitch (< 1mm daylight between sub and
+     title) welds them into one cluster; cut at the internal density valley */
+  const sumBins = (from, to) => {
+    let s = 0;
+    for (let b = from; b <= to; b++) s += yHist[b] || 0;
+    return s;
+  };
+  const splitValley = (c) => {
+    if ((c.to - c.from + 1) * yBin <= 8.5) return [c];
+    const sw = [];
+    for (let b = c.from; b <= c.to; b++) sw.push((yHist[b] || 0) + (yHist[b + 1] || 0) + (yHist[b + 2] || 0));
+    let peak = 0;
+    for (const v of sw) if (v > peak) peak = v;
+    let mi = -1, mv = Infinity;
+    for (let k = 2; k < sw.length - 2; k++) if (sw[k] < mv) { mv = sw[k]; mi = k; }
+    if (mi < 0 || mv > peak * 0.3) return [c];
+    const cut = c.from + mi + 1;
+    const a = { from: c.from, to: cut - 1, cnt: sumBins(c.from, cut - 1) };
+    const b = { from: cut, to: c.to, cnt: sumBins(cut, c.to) };
+    return [...splitValley(a), ...splitValley(b)];
+  };
+  const splitClusters = clusters.flatMap(splitValley);
+  const mTitle = measureTextSet(st.titleFont, st.title || '合同专用章');
+  const mSub = measureTextSet(st.titleFont, st.subline || '附文');
+  const mCode = measureTextSet(st.codeFont, st.code || '041');
+  /* A real horizontal row spreads in radius but stays narrow in y; the bottom
+     arc of a long company name (seals without a title row) is the opposite.
+     Drop clusters whose radial spread does not dominate their y spread. */
+  const rowsClusters = [];
+  const rejectedRows = [];
+  const clusterDebug = [];
+  for (const c of splitClusters) {
+    const inPts = yPts.filter(([x, y]) => y >= c.from * yBin - 0.13 && y <= (c.to + 1) * yBin + 0.13);
+    clusterDebug.push({ from: +(c.from * yBin).toFixed(2), to: +((c.to + 1) * yBin).toFixed(2), cnt: c.cnt, pts: inPts.length });
+    if (c.cnt < 120) continue;
+    if (inPts.length < 60) continue;
+    const rs = inPts.map(([x, y]) => Math.hypot(x, y));
+    const yv = inPts.map(([, y]) => y);
+    const std = (arr) => {
+      const m = arr.reduce((s, v) => s + v, 0) / arr.length;
+      return Math.sqrt(arr.reduce((s, v) => s + (v - m) * (v - m), 0) / arr.length);
+    };
+    const ratio = +(std(rs) / Math.max(0.35, std(yv))).toFixed(3);
+    if (ratio < 1.0) { clusterDebug[clusterDebug.length - 1].rej = 'ratio=' + ratio; rejectedRows.push(c); continue; }
+    /* a real row is continuous across the seal centre; the arc arms live only
+       at |x| > 6.8 and leave the core empty */
+    const core = inPts.filter(([x]) => Math.abs(x) < 5.5).length;
+    if (core < inPts.length * 0.2) { clusterDebug[clusterDebug.length - 1].rej = 'core=' + core + '/' + inPts.length; continue; }
+    rowsClusters.push(c);
+  }
+  /* classify: the anti-counterfeit code is a low, short cluster (ink ≤ 4.2mm,
+     centre y ≥ 12.5mm); real rows are taller. A title misread as the code band
+     previously truncated the row window, so the classification lives here. */
+  const rowStats = [];
+  for (const c of rowsClusters) {
+    const yC = (c.from + c.to + 1) / 2 * yBin;
+    const inPts = yPts.filter(([x, y]) => y >= c.from * yBin - 0.13 && y <= (c.to + 1) * yBin + 0.13);
+    if (!inPts.length) continue;
+    const ys = inPts.map(([, y]) => y).sort((x, y) => x - y);
+    const p2 = ys[Math.floor(ys.length * 0.02)], p98 = ys[Math.min(ys.length - 1, Math.ceil(ys.length * 0.98))];
+    const inkH = Math.max(0.5, p98 - p2);
+    const xC = inPts.reduce((s, [x]) => s + x, 0) / inPts.length;
+    rowStats.push({ c, yC, inkH, xC, inPts });
+  }
+  /* a code row sitting tight under the title welds into one y-cluster (their
+     daylight can be < 0.5mm). Split it by connectivity: the code is physically
+     separate ink (>=2px daylight) while title strokes stay one component. */
+  const splitCode = (s) => {
+    const pts = s.inPts.map(([x, y]) => [Math.round(x), Math.round(y)]);
+    const key = (x, y) => x + ',' + y;
+    const set = new Set(pts.map(([x, y]) => key(x, y)));
+    const seen = new Set();
+    const blocks = [];
+    for (const [x, y] of pts) {
+      if (seen.has(key(x, y))) continue;
+      const q = [[x, y]];
+      seen.add(key(x, y));
+      const blk = [];
+      while (q.length) {
+        const [cx, cy] = q.pop();
+        blk.push([cx, cy]);
+        for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+          if (!dx && !dy) continue;
+          const nk = key(cx + dx, cy + dy);
+          if (set.has(nk) && !seen.has(nk)) { seen.add(nk); q.push([cx + dx, cy + dy]); }
+        }
+      }
+      blocks.push(blk);
+    }
+    const stat = (px) => {
+      const mm = px.map(([x, y]) => [x / pxPerMm, y / pxPerMm]);
+      const ys = mm.map(([, y]) => y).sort((a, b) => a - b);
+      const p2 = ys[Math.floor(ys.length * 0.02)], p98 = ys[Math.min(ys.length - 1, Math.ceil(ys.length * 0.98))];
+      const xs = mm.map(([x]) => x);
+      return { yC: (p2 + p98) / 2, inkH: Math.max(0.5, p98 - p2), xC: mm.reduce((q, [x]) => q + x, 0) / mm.length, xSpan: Math.max(...xs) - Math.min(...xs) };
+    };
+    /* the code block: a low, wide, short component; the widest such block wins */
+    let codeBlk = null, codeStat = null;
+    for (const blk of blocks) {
+      const st = stat(blk);
+      if (st.inkH <= 4.2 && st.yC >= 13.5 && st.xSpan >= 8 && blk.length >= 150) {
+        if (!codeBlk || blk.length > codeBlk.length) { codeBlk = blk; codeStat = st; }
+      }
+    }
+    if (!codeBlk) return [s];
+    const codeSet = new Set(codeBlk.map(([x, y]) => key(x, y)));
+    const titlePts = pts.filter(([x, y]) => !codeSet.has(key(x, y)));
+    if (titlePts.length < 200) return [s];
+    return [stat(titlePts), codeStat];
+  };
+  const rowStatsAll = rowStats.flatMap(splitCode);
+  /* classify: the anti-counterfeit code is a low, short cluster (ink ≤ 3.5mm,
+     centre y ≥ 12.5mm); real rows are taller (measured title ink bottoms out
+     near 3.9mm). Missing a real code only costs manual entry; eating the title
+     row would corrupt every row output, so the bar sits low. */
+  const codeStats = rowStatsAll.filter((s) => s.inkH <= 3.5 && s.yC >= 12.5);
+  const textStats = rowStatsAll.filter((s) => !codeStats.includes(s));
+  if (codeStats.length) {
+    const s = codeStats[codeStats.length - 1];
+    if (s.yC >= 13 && s.yC <= 20) {
+      rows.push(extractRow('codeRadius', s.yC));
+      rows.push(extractRow('codeFontSize', s.inkH / (mCode.avgH + 0.00064 * st.codeWeight)));
+    }
+  } else if (rejectedRows.length) {
+    /* the code arc fails the row test on purpose — its y spread beats its
+       radial spread, which IS the arc signature. A low rejected cluster with
+       a narrow ring is the code; measure radius/ink on its own pixels. */
+    let best = null;
+    for (const c of rejectedRows) {
+      const yC = (c.from + c.to + 1) / 2 * yBin;
+      if (yC < 13.5 || yC > 20 || c.cnt < 300) continue;
+      const inPts = yPts.filter(([x, y]) => y >= c.from * yBin - 0.13 && y <= (c.to + 1) * yBin + 0.13);
+      if (inPts.length < 150) continue;
+      if (!best || c.cnt > best.c.cnt) best = { c, inPts };
+    }
+    if (best) {
+      const rSort = best.inPts.map(([x, y]) => Math.hypot(x, y)).sort((a, b) => a - b);
+      const rMid = rSort[Math.floor(rSort.length / 2)];
+      const rLo = rSort[Math.floor(rSort.length * 0.1)], rHi = rSort[Math.min(rSort.length - 1, Math.ceil(rSort.length * 0.9))];
+      const codeR = rMid, codeInk = Math.max(0.5, rHi - rLo);
+      if (codeR >= 13 && codeR <= ringInner) {
+        rows.push(extractRow('codeRadius', codeR));
+        rows.push(extractRow('codeFontSize', codeInk / (mCode.avgH + 0.00064 * st.codeWeight)));
+      }
+    }
+  }
+  for (let si = textStats.length - 1; si >= 0 && si >= textStats.length - 2; si--) {
+    const s = textStats[si];   /* last = lowest (title), second-last = subline above it */
+    if (si === textStats.length - 1) {
+      rows.push(extractRow('titleY', s.yC));
+      rows.push(extractRow('titleFontSize', s.inkH / (mTitle.avgH + 0.00064 * st.titleWeight)));
+      if (Math.abs(s.xC) >= 0.8) rows.push(extractRow('titleX', s.xC));
+    } else {
+      rows.push(extractRow('subY', s.yC, '需开启「内圈附文」并输入文字'));
+      rows.push(extractRow('subFontSize', s.inkH / (mSub.avgH + 0.00064 * st.subWeight)));
+    }
+  }
+
+  return {
+    error: null,
+    rows: rows.filter(Boolean),
+    diagnostics: {
+      pxPerMm: Math.round(pxPerMm * 100) / 100,
+      sealD,
+      redPixels: N,
+      ringInner: Math.round(ringInner * 100) / 100,
+      spanDeg: Math.round(spanDeg),
+      clusters: rowsClusters.length,
+      arcFrom: sA,
+      arcTo: eA,
+      clustersAll: clusterDebug,
+      rowStats: rowStats.map((s) => ({ yC: +s.yC.toFixed(2), inkH: +s.inkH.toFixed(2), xC: +s.xC.toFixed(2) })),
+    },
+  };
 }
 
 /* ============================================================
@@ -2107,6 +2588,10 @@ let refSaveTimer = null;
 let navLockUntil = 0;
 let busyExport = false;
 let dragDepth = 0;
+const HISTORY_CAP = 60;
+let historyStack = [];
+let histIndex = -1;
+let histTimer = null;
 
 let state = Object.assign({}, DEFAULT_STATE);
 let ref = emptyRef();
@@ -2178,6 +2663,53 @@ function saveState() {
 }
 function saveUi() {
   try { localStorage.setItem(UI_KEY, JSON.stringify(ui)); } catch (err) { /* ignore */ }
+}
+
+/* ============================================================
+   Undo / redo: state snapshots (2KB each, capped at HISTORY_CAP)
+   ============================================================ */
+function snapshotState() {
+  return JSON.stringify(cloneState(state));
+}
+function pushHistoryNow() {
+  clearTimeout(histTimer);
+  histTimer = null;
+  const snap = snapshotState();
+  if (histIndex >= 0 && historyStack[histIndex] === snap) return;
+  historyStack.length = histIndex + 1;  // drop redo branch
+  historyStack.push(snap);
+  if (historyStack.length > HISTORY_CAP) historyStack.shift();
+  histIndex = historyStack.length - 1;
+  updateUndoUI();
+}
+function scheduleHistory() {
+  clearTimeout(histTimer);
+  histTimer = setTimeout(pushHistoryNow, 400);
+}
+function restoreHistoryAt(idx) {
+  const snap = historyStack[idx];
+  if (snap == null) return;
+  clearTimeout(histTimer);
+  histTimer = null;
+  state = normalizeState(JSON.parse(snap));
+  applyStateToControls();
+  render();
+  saveState();
+  updateUndoUI();
+}
+function undoEdit() {
+  if (histIndex <= 0) return;
+  restoreHistoryAt(histIndex - 1);
+  toast('已撤销（可 Ctrl+Y 重做）');
+}
+function redoEdit() {
+  if (histIndex >= historyStack.length - 1) return;
+  restoreHistoryAt(histIndex + 1);
+  toast('已重做');
+}
+function updateUndoUI() {
+  if (E.btnUndo) E.btnUndo.disabled = histIndex <= 0;
+  if (E.btnRedo) E.btnRedo.disabled = histIndex >= historyStack.length - 1;
 }
 function loadStored() {
   let hadSaved = false;
@@ -2301,7 +2833,8 @@ function buildSections() {
 
   <section class="sec" id="sec-core">
     <div class="sec-head"><h3>环 · 星 · 色</h3><span class="en">RING · STAR · INK</span></div>
-      <p class="sec-hint">印章外径固定为 Ø42mm（示例预设均为 42mm）。外环、五角星与印泥颜色在这里调整。</p>
+      <p class="sec-hint">印章外径可在 Ø30–48mm 之间调整（示例预设均按 Ø42mm 设计）。其余参数始终以真实毫米计——换小外径后通常需要同步调小字号、间距与星大小。</p>
+    ${numRow('sealD')}
     ${numRow('ringWidth')}
     ${numRow('starSize')}
     ${numRow('starX')}
@@ -2515,12 +3048,19 @@ function setMeta(el, text, isWarn) {
   el.hidden = !text;
   el.classList.toggle('warn', !!isWarn);
 }
+function updateStageDiameter() {
+  const label = `Ø ${sealDOf(state).toFixed(1)} mm`;
+  if (E.stageChip) E.stageChip.textContent = label;
+  if (E.guideLabel) E.guideLabel.textContent = label;
+  if (E.exportDimension) E.exportDimension.textContent = label;
+}
 function updateGuides() {
   E.guideOuter.setAttribute('r', String(R_DESIGN));
-  const innerR = layout ? layout.ringInner * U : (21 - state.ringWidth) * U;
+  const u = unitScale(state);
+  const innerR = layout ? layout.ringInner * u : (sealDOf(state) / 2 - state.ringWidth) * u;
   E.guideInner.setAttribute('r', String(innerR));
   if (layout && layout.company) {
-    E.guideArc.setAttribute('r', String(layout.company.radiusMm * U));
+    E.guideArc.setAttribute('r', String(layout.company.radiusMm * u));
     E.guideArc.style.display = '';
   } else {
     E.guideArc.style.display = 'none';
@@ -2573,6 +3113,7 @@ function updateMeta() {
 function render() {
   layout = buildLayout(state, { ppm: 48 });
   drawSealLayer(E.sealCanvas.getContext('2d', { willReadFrequently: true }), PREVIEW_PX, layout, { tight: false });
+  updateStageDiameter();
   updateGuides();
   updateMeta();
   updateCompanyMeta();
@@ -2581,6 +3122,7 @@ function render() {
 function onEdited() {
   render();
   saveState();
+  scheduleHistory();
 }
 
 /* ============================================================
@@ -2598,6 +3140,7 @@ function loadPreset(id, opts = {}) {
   applyStateToControls();
   render();
   saveState();
+  pushHistoryNow();
   if (!opts.silent) toast('已载入模板：' + p.spec.name);
   return true;
 }
@@ -2669,6 +3212,7 @@ function updateRefUI() {
   E.refEmpty.hidden = has;
   E.refPanel.hidden = !has;
   E.btnFitRef.disabled = !has || ref.lock;
+  if (E.btnExtract) E.btnExtract.disabled = !has;
   if (has) {
     if (E.refImg.getAttribute('src') !== ref.dataUrl) E.refImg.src = ref.dataUrl;
     if (E.refThumb.getAttribute('src') !== ref.dataUrl) E.refThumb.src = ref.dataUrl;
@@ -3035,7 +3579,7 @@ function exportFilename(size) {
   if (base.length > 70) base = base.slice(0, 70).replace(/[_\s]+$/, '');
   if (!base) base = '圆形公章';
   const px = Number(size) || exportState.size || 2048;
-  return `${base}_42mm_${px}px.png`;
+  return `${base}_${sealDOf(state).toFixed(1).replace(/\.0$/, '')}mm_${px}px.png`;
 }
 function updateExportUI() {
   for (const btn of $$('.size-opt', E.exportSizes)) {
@@ -3046,8 +3590,8 @@ function updateExportUI() {
   }
   E.exportPreviewWrap.classList.toggle('is-white', exportState.bg === 'white');
   E.exportMeta.textContent = `${exportState.size} × ${exportState.size} px · ${exportState.bg === 'white' ? '白色底' : '透明底'}`;
-  E.exportDimension.textContent = `Ø ${SEAL_D.toFixed(1)} mm`;
-  E.exportDpi.textContent = `${exportDpiFor(exportState.size)} DPI`;
+  E.exportDimension.textContent = `Ø ${sealDOf(state).toFixed(1)} mm`;
+  E.exportDpi.textContent = `${exportDpiFor(exportState.size, state)} DPI`;
   E.exportFilename.textContent = exportFilename();
   if (!E.exportModal.hidden) renderExportPreview();
 }
@@ -3089,7 +3633,7 @@ async function buildExportPngBlob(size, bg) {
     } catch (err) { reject(err); }
   });
   const buf = await blob.arrayBuffer();
-  const ppm = outSize * 1000 / SEAL_D; // 42mm wide seal => px per metre
+  const ppm = outSize * 1000 / sealDOf(state); // seal spans outSize px => px per metre
   const png = injectPngDpi(buf, ppm);
   TILE_CACHE.clear();
   return new Blob([png], { type: 'image/png' });
@@ -3204,6 +3748,7 @@ function applyConfig(raw) {
   applyStateToControls();
   render();
   saveState();
+  pushHistoryNow();
   return true;
 }
 function exportConfig() {
@@ -3246,6 +3791,99 @@ function importConfigFile(file) {
 }
 
 /* ============================================================
+   Reference-image parameter extraction ("描摹参数") modal
+   ============================================================ */
+let extractResult = null;
+function refImageForAnalysis() {
+  return new Promise((resolve, reject) => {
+    if (!ref || !ref.dataUrl) { reject(new Error('no-ref')); return; }
+    const img = E.refImg;
+    if (img && img.complete && img.naturalWidth) { resolve(img); return; }
+    const im = new Image();
+    im.onload = () => resolve(im);
+    im.onerror = () => reject(new Error('load-failed'));
+    im.src = ref.dataUrl;
+  });
+}
+function closeExtract() {
+  E.extractModal.hidden = true;
+}
+function renderExtractList(result) {
+  E.extractNote.innerHTML = '';
+  const d = result.diagnostics || {};
+  if (d.pxPerMm) {
+    E.extractNote.innerHTML = `检测到红色印迹约 ${d.redPixels} px，按当前外径 Ø${(d.sealD || 42).toFixed(1)}mm 换算（${d.pxPerMm} px/mm）。以下为描摹结果——勾选要应用的项；字体、笔画粗细与字宽比例无法从图片可靠推断，请应用后手动微调。`;
+  }
+  E.extractList.innerHTML = '';
+  if (!result.rows || !result.rows.length) {
+    const p = document.createElement('p');
+    p.className = 'extract-empty';
+    p.textContent = '未能从参考图中识别出足够的印迹参数。请确认参考图中的公章为红色、清晰且未被大面积遮挡。';
+    E.extractList.appendChild(p);
+    return;
+  }
+  for (const row of result.rows) {
+    const def = (typeof EXTRACT_DEFS !== 'undefined' && EXTRACT_DEFS[row.key]) || { label: row.key, unit: 'mm' };
+    const label = document.createElement('label');
+    label.className = 'extract-row';
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = true;
+    cb.dataset.key = row.key;
+    cb.dataset.value = String(row.value);
+    const nm = document.createElement('span');
+    nm.className = 'extract-name';
+    nm.textContent = def.label;
+    const val = document.createElement('span');
+    val.className = 'extract-val';
+    val.textContent = `${Number(row.value).toFixed(2)}${def.unit ? ' ' + def.unit : ''}`;
+    label.appendChild(cb); label.appendChild(nm); label.appendChild(val);
+    if (row.note) label.title = row.note;
+    E.extractList.appendChild(label);
+  }
+}
+async function openExtract() {
+  if (!hasRef()) { toast('请先上传参考图，再使用描摹参数', { error: true }); return; }
+  E.extractModal.hidden = false;
+  E.extractNote.textContent = '正在分析参考图…';
+  E.extractList.innerHTML = '';
+  try {
+    const img = await refImageForAnalysis();
+    const rot = ((ref.rotation || 0) * Math.PI) / 180;
+    extractResult = analyzeRefGeometry(img, state, rot);
+    if (extractResult.error) {
+      E.extractNote.textContent = extractResult.error === 'no-red-seal'
+        ? '参考图中未检测到红色公章区域（或红色面积过小），无法描摹。'
+        : '参考图加载失败，请重新上传后再试。';
+      return;
+    }
+    renderExtractList(extractResult);
+  } catch (err) {
+    E.extractNote.textContent = '分析失败：参考图加载异常，请重试。';
+    console.error('[seal] extract failed', err);
+  }
+}
+function applyExtract() {
+  if (!extractResult || !extractResult.rows || !extractResult.rows.length) { closeExtract(); return; }
+  const boxes = E.extractList.querySelectorAll('input[type="checkbox"]:checked');
+  let applied = 0;
+  for (const cb of boxes) {
+    const key = cb.dataset.key;
+    const value = Number(cb.dataset.value);
+    if (!(key in BASE_STATE) || !Number.isFinite(value)) continue;
+    state[key] = value;
+    applied++;
+  }
+  closeExtract();
+  if (!applied) { toast('未勾选任何参数，未做修改'); return; }
+  applyStateToControls();
+  render();
+  saveState();
+  pushHistoryNow();
+  toast(`已应用 ${applied} 项描摹参数，请对照参考图微调`);
+}
+
+/* ============================================================
    Reset
    ============================================================ */
 function resetApp() {
@@ -3260,6 +3898,7 @@ function resetApp() {
   applyStateToControls();
   render();
   saveState();
+  pushHistoryNow();
   toast('已恢复默认设置');
 }
 
@@ -3273,7 +3912,7 @@ function fitSheet() {
   const size = Math.max(200, Math.floor(Math.min(aw, ah, 860)));
   E.sheet.style.width = size + 'px';
   E.sheet.style.height = size + 'px';
-  E.sheet.style.setProperty('--grid-mm', (size * U / 1000).toFixed(2) + 'px');
+  E.sheet.style.setProperty('--grid-mm', (size * unitScale(state) / 1000).toFixed(2) + 'px');
   const sp = document.querySelector('.stage-panel');
   if (sp) sp.classList.toggle('is-narrow', sp.clientWidth < 520);
 }
@@ -3505,14 +4144,36 @@ function bindEvents() {
   document.addEventListener('drop', onDrop);
   document.addEventListener('paste', onPaste);
   document.addEventListener('keydown', (e) => {
+    const mod = e.ctrlKey || e.metaKey;
+    if (mod && !e.altKey && (e.key === 'z' || e.key === 'Z' || e.key === 'y' || e.key === 'Y')) {
+      /* let the browser's native per-field undo work while typing */
+      const t = e.target;
+      const inTextField = t instanceof HTMLElement && !!t.closest('input[type="text"], input[type="number"], textarea');
+      if (!inTextField) {
+        e.preventDefault();
+        const isRedo = e.shiftKey || e.key === 'y' || e.key === 'Y';
+        if (isRedo) redoEdit(); else undoEdit();
+        return;
+      }
+    }
     if (e.key === 'Escape') {
       if (!E.exportModal.hidden) { e.preventDefault(); closeExport(); }
+      else if (E.extractModal && !E.extractModal.hidden) { e.preventDefault(); closeExtract(); }
       else if (!E.resetModal.hidden) { e.preventDefault(); closeReset(); }
     }
   });
   /* view toggles */
   E.btnGuides.addEventListener('click', () => { ui.guides = !ui.guides; applyUiToggles(); saveUi(); });
   E.btnGrid.addEventListener('click', () => { ui.grid = !ui.grid; applyUiToggles(); saveUi(); });
+  /* undo / redo */
+  if (E.btnUndo) E.btnUndo.addEventListener('click', undoEdit);
+  if (E.btnRedo) E.btnRedo.addEventListener('click', redoEdit);
+  /* reference parameter extraction */
+  if (E.btnExtract) E.btnExtract.addEventListener('click', openExtract);
+  if (E.extractClose) E.extractClose.addEventListener('click', closeExtract);
+  if (E.btnCancelExtract) E.btnCancelExtract.addEventListener('click', closeExtract);
+  if (E.btnApplyExtract) E.btnApplyExtract.addEventListener('click', applyExtract);
+  if (E.extractModal) E.extractModal.addEventListener('click', (e) => { if (e.target === E.extractModal) closeExtract(); });
   /* section nav */
   E.secNav.addEventListener('click', (e) => {
     const btn = e.target.closest ? e.target.closest('button[data-target]') : null;
@@ -3582,7 +4243,7 @@ function bindEvents() {
    Boot
    ============================================================ */
 function init() {
-  for (const id of ['saveState', 'btnReset', 'btnExport', 'presetGrid', 'inputCompany', 'inputTitle', 'inputSubline', 'inputCode', 'fieldSub', 'fieldCode', 'companyMeta', 'refEmpty', 'refPanel', 'refThumb', 'refFileName', 'refFileSub', 'refRemove', 'refAlign', 'refFit', 'refShow', 'refLock', 'refReset', 'refFile', 'refImg', 'btnUploadRef', 'btnFitRef', 'btnGuides', 'btnGrid', 'board', 'sheet', 'gridLayer', 'sealCanvas', 'guidesSvg', 'guideOuter', 'guideInner', 'guideArc', 'secNav', 'sections', 'btnExport2', 'exportModal', 'exportClose', 'exportPreview', 'exportPreviewWrap', 'exportMeta', 'exportSizes', 'exportBg', 'exportDimension', 'exportDpi', 'exportFilename', 'btnDownload', 'btnCopy', 'btnExportCfg', 'btnImportCfg', 'cfgFile', 'resetModal', 'resetClose', 'btnCancelReset', 'btnConfirmReset', 'toast', 'stageDot', 'stageStatus']) {
+  for (const id of ['saveState', 'btnReset', 'btnExport', 'btnUndo', 'btnRedo', 'presetGrid', 'inputCompany', 'inputTitle', 'inputSubline', 'inputCode', 'fieldSub', 'fieldCode', 'companyMeta', 'refEmpty', 'refPanel', 'refThumb', 'refFileName', 'refFileSub', 'refRemove', 'refAlign', 'refFit', 'refShow', 'refLock', 'refReset', 'refFile', 'refImg', 'btnUploadRef', 'btnFitRef', 'btnExtract', 'btnGuides', 'btnGrid', 'board', 'sheet', 'gridLayer', 'sealCanvas', 'guidesSvg', 'guideOuter', 'guideInner', 'guideArc', 'secNav', 'sections', 'btnExport2', 'exportModal', 'exportClose', 'exportPreview', 'exportPreviewWrap', 'exportMeta', 'exportSizes', 'exportBg', 'exportDimension', 'exportDpi', 'exportFilename', 'btnDownload', 'btnCopy', 'btnExportCfg', 'btnImportCfg', 'cfgFile', 'resetModal', 'resetClose', 'btnCancelReset', 'btnConfirmReset', 'toast', 'stageDot', 'stageStatus', 'stageChip', 'guideLabel', 'extractModal', 'extractClose', 'extractNote', 'extractList', 'btnApplyExtract', 'btnCancelExtract']) {
     E[id] = document.getElementById(id);
   }
   buildSections();
@@ -3597,6 +4258,7 @@ function init() {
   applyUiToggles();
   render();
   bindEvents();
+  pushHistoryNow();
   restoreRef();
   if (hadSaved) {
     E.saveState.classList.add('is-saving');
@@ -3607,7 +4269,7 @@ function init() {
     }, 1800);
   }
   window.SealApp = {
-    version: '1.1',
+    version: '1.2',
     getState() { return cloneState(state); },
     getPresets() {
       return PRESETS.map((p) => ({ id: p.spec.id, name: p.spec.name, desc: p.spec.desc, tag: p.spec.tag }));
@@ -3627,10 +4289,19 @@ function init() {
         applyStateToControls();
         render();
         saveState();
+        pushHistoryNow();
       }
       return cloneState(state);
     },
     loadPreset(id, opts) { return loadPreset(id, opts); },
+    undo() { undoEdit(); return cloneState(state); },
+    redo() { redoEdit(); return cloneState(state); },
+    historyInfo() { return { length: historyStack.length, index: histIndex, canUndo: histIndex > 0, canRedo: histIndex < historyStack.length - 1 }; },
+    async extractRefParams() {
+      const img = await refImageForAnalysis();
+      const rot = ((ref.rotation || 0) * Math.PI) / 180;
+      return analyzeRefGeometry(img, state, rot);
+    },
     getLayout() { return layout; },
     render() { render(); },
     exportPNG(size, bg) { return buildExportPngBlob(size, bg); },
