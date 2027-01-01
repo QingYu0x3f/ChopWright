@@ -13,6 +13,8 @@ No build step, no dependencies, no server, no network requests.
 
 ![Parameter extraction](screenshots/extract-modal.png)
 
+![Sponsor dialog](screenshots/sponsor-modal.png)
+
 ## Features
 
 - **Arc text** — the company name wraps symmetrically around the top arc. Adjust font, size, stroke weight, letter spacing, condensed width and gap to the outer ring, with live ink-height / arc-span / radius readouts and collision warnings.
@@ -24,6 +26,7 @@ No build step, no dependencies, no server, no network requests.
 - **Aged ink (v1.1)** — Light / Standard / Heavy presets plus five fine controls (intensity, mottling, grain, dropout, edge roughness) and a reseed button. Deterministic texture stays consistent between the live preview and the export.
 - **Export** — 1024 / 2048 / 3072 / 4096 px square PNG, transparent or white background, DPI metadata for 42 mm output, editable filename, live preview and copy-to-clipboard.
 - **Undo / redo (v1.2)** — up to 60 steps of parameter history (`Ctrl+Z` / `Ctrl+Y`), shared by the sliders, preset switches, extraction apply and config import.
+- **Sponsor dialog (v1.3)** — a **赞助支持** button in the top bar opens a modal with the developer's WeChat Pay personal QR code (embedded offline as a data URI, no network request), three-step instructions and a payee-verification reminder; sponsorship is optional and unlocks nothing.
 - **9 demo presets** (fictional company names, no default codes), autosave to local storage, JSON config backup/import, reset, and a responsive desktop / tablet / mobile layout.
 - **100% client-side** — reference images and parameters never leave the browser.
 
@@ -87,6 +90,15 @@ Nine round-seal layouts are included, covering common Chinese company chop style
 
 > **Demo data notice:** all company names, anti-counterfeit codes and sample seals in this repository (including the 9 presets and screenshots) are fictional demo data. No real company seal images, scans or contract files are included. The default anti-counterfeit codes were removed from the presets; any sample numbers shown in the interface are placeholders.
 
+## Support the project / 赞助支持
+
+The app includes a **赞助支持** (Support) button in the top bar that opens a sponsor dialog with the developer's WeChat Pay personal QR code, embedded as a base64 image in the single HTML file — opening or closing the dialog makes no network requests. Sponsorship is entirely optional and unlocks nothing: every feature is free.
+
+- The QR code is a **personal WeChat collection code** (scan-to-transfer); there is no automated payment flow, order, invoice or refund.
+- The dialog includes a reminder to verify the payee name before entering an amount, and never pre-fills an amount.
+- Builds made without a QR image show a 「收款码准备中」 placeholder instead of a broken image — the screenshot above shows that placeholder state; rebuild with `assets/wechat_qr.png` to display the real QR code.
+- To build with your own QR code, place `wechat_qr.png` (and optionally `sponsor.json`) under `assets/` and run `python build.py`; see `assets/README.txt` in the build workspace.
+
 ## Verification
 
 - Tested in **Chrome 158** on Windows; 33/33 automated end-to-end checks passed for the aged-ink release (clean output byte-identical to v1.0, deterministic exports, preview/export consistency, responsive layout and accessibility checks).
@@ -101,6 +113,13 @@ Nine round-seal layouts are included, covering common Chinese company chop style
 - The welded bottom-text + arc-code case (the code arc touching the bottom-text ink) is detected through a rejected-cluster fallback rather than blind clustering.
 - Extraction on real scans depends on the scan quality; low-confidence rows are left unchecked by design.
 
+### v1.3 acceptance
+
+- A 9-check smoke suite passes on the v1.3 build with zero console/page errors and no regressions to existing features.
+- Sponsor dialog: the button is visible in the top bar; it opens a `role="dialog"` / `aria-modal="true"` modal with the title, three-step instructions and payee reminder; focus moves to the close button; ×, footer close, backdrop click and Esc all close it and clear the body scroll lock; Esc priority does not interfere with the export / reset / extract dialogs.
+- Embedded-QR state (tested with a temporary test QR): the PNG data URI (420×420) renders with the placeholder hidden; unconfigured builds show the 「收款码准备中」 placeholder without a broken image.
+- Responsive: the dialog fits within the viewport at 1440 / 1280 and narrow widths (~500×802 and 778×802); the QR frame stays square, the image never overflows, and the top-bar button is not clipped.
+
 ## Known limitations
 
 - The outer ring diameter is adjustable between **38–45 mm**; other diameters are not supported yet.
@@ -109,6 +128,7 @@ Nine round-seal layouts are included, covering common Chinese company chop style
 - The aged look simulates ink texture only — no paper creases, stains, motion blur or perspective warping.
 - Clipboard copy, non-Chromium browsers, physical printing and very-low-memory 4096 px runs were not separately tested.
 - Export targets are 1024–4096 px; there is no SVG / PDF vector export.
+- Sponsorship uses a personal WeChat collection QR code: transfers are manual; no automated payment, orders, invoices or refunds are provided.
 
 ## Intended use
 
@@ -120,6 +140,7 @@ This tool is intended for **authorized** seal layout, proofing, redrawing and ar
 
 ## Changelog
 
+- **v1.3** — sponsor support: top-bar 赞助支持 button and sponsor dialog with an embedded WeChat Pay personal QR code (base64, offline), three-step instructions, payee-verification reminder and multiple close paths; the build script reads `assets/wechat_qr.*` + optional `assets/sponsor.json` and falls back to a placeholder when unconfigured.
 - **v1.2** — seal diameter 38–45 mm; parameter extraction from the reference image (review table with confidence checks, undoable apply); undo/redo history (60 steps); split bottom-text + arc-code measurement; README acceptance record.
 - **v1.1** — aged-ink engine (Light/Standard/Heavy presets, five fine controls, deterministic seeds), anonymised demo presets, export modal with live preview.
 - **v1.0** — arc text, bottom text / inner line / arc code, ring & star, CAD-style reference overlay, transparent PNG export, 9 presets.

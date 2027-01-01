@@ -132,6 +132,11 @@ button:focus-visible { outline: 2px solid #d9a35a; outline-offset: 2px; }
 .btn-danger:hover { filter: brightness(1.06); }
 .btn-sm { height: 34px; padding: 0 12px; font-size: 11.5px; border-radius: 9px; }
 .btn-label-short { display: none; }
+.btn-sponsor {
+  color: #f2d9a8; border-color: rgba(233, 183, 138, .3); background: rgba(233, 183, 138, .08);
+}
+.btn-sponsor:hover { background: rgba(233, 183, 138, .17); color: #fff1d6; }
+.btn-sponsor .icon { color: #e9b78a; }
 
 /* ---------- workspace ---------- */
 .workspace {
@@ -666,6 +671,44 @@ body.is-dragging .drop-overlay { opacity: 1; }
 .extract-val { font-variant-numeric: tabular-nums; color: #8a4b18; font-weight: 600; }
 .extract-empty { padding: 14px 6px; font-size: 12.5px; line-height: 1.8; color: #6b6459; }
 .extract-foot { margin-top: 10px; font-size: 11px; line-height: 1.75; color: #8a8175; }
+/* ---- sponsor modal ---- */
+.sponsor-modal { width: min(560px, 100%); padding: 26px 28px 22px; }
+.sponsor-head h2 { font-family: var(--font-serif); font-size: 22px; letter-spacing: .08em; color: #282420; }
+.sponsor-head p { margin-top: 9px; font-size: 12px; line-height: 1.85; color: #6b6459; }
+.sponsor-body { display: grid; grid-template-columns: 218px minmax(0, 1fr); gap: 22px; margin-top: 18px; align-items: center; }
+.sponsor-qr { margin: 0; }
+.sponsor-qr-frame {
+  position: relative; aspect-ratio: 1; display: grid; place-items: center; padding: 10px;
+  border-radius: 16px; background: #fff; border: 1px solid #e4ddd1;
+  box-shadow: 0 10px 26px rgba(60, 45, 25, .1), inset 0 1px 0 rgba(255, 255, 255, .7);
+}
+.sponsor-qr-frame img { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: 8px; }
+.sponsor-qr-empty {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  width: 100%; height: 100%; padding: 14px; border-radius: 10px;
+  border: 1px dashed #d9d2c6; background: #fbf9f5; color: #8a8175; text-align: center; font-size: 12px;
+}
+.sponsor-qr-empty .icon { width: 26px; height: 26px; color: #c2b8a8; }
+.sponsor-qr-empty small { font-size: 10.5px; color: #a39a8d; }
+.sponsor-qr figcaption {
+  margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 6px;
+  font-size: 11px; color: #6b6459; letter-spacing: .02em;
+}
+.sponsor-qr figcaption .icon { width: 13px; height: 13px; color: #4f8a5b; }
+.sponsor-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.sponsor-steps li { display: flex; gap: 11px; align-items: flex-start; }
+.sponsor-steps .step-no {
+  flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
+  font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: #8a5a2c;
+  background: #f7efe2; border: 1px solid #eadcc4;
+}
+.sponsor-steps b { display: block; font-size: 12.5px; color: #2c2823; letter-spacing: .02em; margin-bottom: 3px; }
+.sponsor-steps div > span { display: block; font-size: 11px; line-height: 1.7; color: #6f675b; }
+.sponsor-note {
+  margin-top: 14px; padding: 10px 12px; border-radius: 10px; background: #f6f2ea; border: 1px solid #ece5d8;
+  font-size: 10.5px; line-height: 1.75; color: #7a7265;
+}
+.sponsor-actions { margin-top: 18px; }
 .toast {
   position: fixed; left: 50%; bottom: 28px; z-index: 300; max-width: min(90vw, 480px);
   padding: 10px 16px; border-radius: 11px; text-align: center;
@@ -746,6 +789,9 @@ body.is-dragging .drop-overlay { opacity: 1; }
   .export-actions { flex-direction: column; }
   .export-actions .btn { width: 100%; }
   .confirm-modal { padding: 22px 18px 20px; }
+  .sponsor-modal { padding: 22px 18px 20px; }
+  .sponsor-body { grid-template-columns: 1fr; gap: 16px; }
+  .sponsor-qr-frame { width: min(220px, 62vw); margin: 0 auto; }
   .drop-card { padding: 26px 24px; }
   .toast { bottom: 16px; }
 }
@@ -785,6 +831,7 @@ body.is-dragging .drop-overlay { opacity: 1; }
     <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3.6L2.9 19.6h18.2L12 3.6Z"/><path d="M12 9.4v4.4"/><circle cx="12" cy="16.6" r=".95" fill="currentColor" stroke="none"/></symbol>
     <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8.5 5.5L4 10l4.5 4.5"/><path d="M4 10h9.2a6.4 6.4 0 0 1 6.4 6.4v2.1"/></symbol>
     <symbol id="i-redo" viewBox="0 0 24 24"><path d="M15.5 5.5L20 10l-4.5 4.5"/><path d="M20 10h-9.2a6.4 6.4 0 0 0-6.4 6.4v2.1"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.4s-7.6-4.7-7.6-10.4a4.5 4.5 0 0 1 7.6-3.2 4.5 4.5 0 0 1 7.6 3.2c0 5.7-7.6 10.4-7.6 10.4Z"/></symbol>
   </defs>
 </svg>
 
@@ -809,6 +856,9 @@ body.is-dragging .drop-overlay { opacity: 1; }
       </button>
       <button class="btn btn-ghost btn-reset" id="btnReset" data-testid="btn-reset" type="button" title="恢复默认设置">
         <svg class="icon" aria-hidden="true"><use href="#i-reset"></use></svg><span class="btn-text">重置</span>
+      </button>
+      <button class="btn btn-ghost btn-sponsor" id="btnSponsor" data-testid="btn-sponsor" type="button" title="喜欢这个工具？请开发者喝杯咖啡（微信收款码）">
+        <svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg><span class="btn-label-long">赞助支持</span><span class="btn-label-short">赞助</span>
       </button>
       <button class="btn btn-primary btn-export" id="btnExport" data-testid="btn-export" type="button">
         <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg><span class="btn-label-long">导出 PNG</span><span class="btn-label-short">导出</span>
@@ -1062,6 +1112,42 @@ body.is-dragging .drop-overlay { opacity: 1; }
     <div class="confirm-actions">
       <button class="btn btn-light" id="btnCancelExtract" data-testid="btn-cancel-extract" type="button">取消</button>
       <button class="btn btn-primary" id="btnApplyExtract" data-testid="btn-apply-extract" type="button"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>应用所选</button>
+    </div>
+  </div>
+</div>
+
+<!-- Sponsor modal (WeChat personal payment QR) -->
+<div class="modal-backdrop" id="sponsorModal" data-testid="sponsor-modal" hidden>
+  <div class="modal sponsor-modal" role="dialog" aria-modal="true" aria-labelledby="sponsorTitle" aria-describedby="sponsorDesc">
+    <button class="modal-x" id="sponsorClose" data-testid="sponsor-close" type="button" title="关闭" aria-label="关闭赞助弹窗"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+    <div class="modal-head sponsor-head">
+      <span class="eyebrow">SPONSOR</span>
+      <h2 id="sponsorTitle">赞助支持</h2>
+      <p id="sponsorDesc">本工具完全免费、离线可用，没有广告，也不需要登录。如果它帮你省了时间，可以请开发者喝杯咖啡——金额随意、纯属自愿；赞助不会解锁或限制任何功能，也不影响正常使用。</p>
+    </div>
+    <div class="sponsor-body">
+      <figure class="sponsor-qr">
+        <div class="sponsor-qr-frame">
+          <img id="sponsorQrImg" data-testid="sponsor-qr" alt="微信收款码" width="420" height="420" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E" hidden>
+          <div class="sponsor-qr-empty" id="sponsorQrEmpty">
+            <svg class="icon" aria-hidden="true"><use href="#i-image"></use></svg>
+            <span>收款码准备中</span>
+            <small>感谢关注，稍后再来支持</small>
+          </div>
+        </div>
+        <figcaption><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>微信扫一扫 · 向开发者转账</figcaption>
+      </figure>
+      <div class="sponsor-side">
+        <ol class="sponsor-steps">
+          <li><span class="step-no">1</span><div><b>打开微信扫一扫</b><span>点击右上角「+」→「扫一扫」，扫描左侧二维码</span></div></li>
+          <li><span class="step-no">2</span><div><b>核对收款人</b><span id="sponsorPayeeText">确认收款人为开发者本人后再输入金额</span></div></li>
+          <li><span class="step-no">3</span><div><b>完成转账</b><span>金额随意，备注可写「赞助」，感谢支持</span></div></li>
+        </ol>
+        <p class="sponsor-note">赞助款通过微信收款码直接转入开发者个人微信，不经过任何第三方平台，也不收集你的任何信息。请以微信收款页显示的收款人信息为准。</p>
+      </div>
+    </div>
+    <div class="confirm-actions sponsor-actions">
+      <button class="btn btn-light" id="btnSponsorClose" data-testid="sponsor-close-btn" type="button">关闭</button>
     </div>
   </div>
 </div>
@@ -3667,6 +3753,21 @@ function closeReset() {
     try { lastFocus.focus({ preventScroll: true }); } catch (err) { /* ignore */ }
   }
 }
+function openSponsor() {
+  if (!E.sponsorModal) return;
+  lastFocus = document.activeElement;
+  E.sponsorModal.hidden = false;
+  document.body.classList.add('modal-open');
+  try { E.sponsorClose.focus({ preventScroll: true }); } catch (err) { /* ignore */ }
+}
+function closeSponsor() {
+  if (!E.sponsorModal || E.sponsorModal.hidden) return;
+  E.sponsorModal.hidden = true;
+  document.body.classList.remove('modal-open');
+  if (lastFocus && typeof lastFocus.focus === 'function') {
+    try { lastFocus.focus({ preventScroll: true }); } catch (err) { /* ignore */ }
+  }
+}
 async function downloadPng() {
   if (busyExport) return;
   busyExport = true;
@@ -4159,6 +4260,7 @@ function bindEvents() {
     if (e.key === 'Escape') {
       if (!E.exportModal.hidden) { e.preventDefault(); closeExport(); }
       else if (E.extractModal && !E.extractModal.hidden) { e.preventDefault(); closeExtract(); }
+      else if (E.sponsorModal && !E.sponsorModal.hidden) { e.preventDefault(); closeSponsor(); }
       else if (!E.resetModal.hidden) { e.preventDefault(); closeReset(); }
     }
   });
@@ -4174,6 +4276,11 @@ function bindEvents() {
   if (E.btnCancelExtract) E.btnCancelExtract.addEventListener('click', closeExtract);
   if (E.btnApplyExtract) E.btnApplyExtract.addEventListener('click', applyExtract);
   if (E.extractModal) E.extractModal.addEventListener('click', (e) => { if (e.target === E.extractModal) closeExtract(); });
+  /* sponsor modal */
+  if (E.btnSponsor) E.btnSponsor.addEventListener('click', openSponsor);
+  if (E.sponsorClose) E.sponsorClose.addEventListener('click', closeSponsor);
+  if (E.btnSponsorClose) E.btnSponsorClose.addEventListener('click', closeSponsor);
+  if (E.sponsorModal) E.sponsorModal.addEventListener('click', (e) => { if (e.target === E.sponsorModal) closeSponsor(); });
   /* section nav */
   E.secNav.addEventListener('click', (e) => {
     const btn = e.target.closest ? e.target.closest('button[data-target]') : null;
@@ -4243,7 +4350,7 @@ function bindEvents() {
    Boot
    ============================================================ */
 function init() {
-  for (const id of ['saveState', 'btnReset', 'btnExport', 'btnUndo', 'btnRedo', 'presetGrid', 'inputCompany', 'inputTitle', 'inputSubline', 'inputCode', 'fieldSub', 'fieldCode', 'companyMeta', 'refEmpty', 'refPanel', 'refThumb', 'refFileName', 'refFileSub', 'refRemove', 'refAlign', 'refFit', 'refShow', 'refLock', 'refReset', 'refFile', 'refImg', 'btnUploadRef', 'btnFitRef', 'btnExtract', 'btnGuides', 'btnGrid', 'board', 'sheet', 'gridLayer', 'sealCanvas', 'guidesSvg', 'guideOuter', 'guideInner', 'guideArc', 'secNav', 'sections', 'btnExport2', 'exportModal', 'exportClose', 'exportPreview', 'exportPreviewWrap', 'exportMeta', 'exportSizes', 'exportBg', 'exportDimension', 'exportDpi', 'exportFilename', 'btnDownload', 'btnCopy', 'btnExportCfg', 'btnImportCfg', 'cfgFile', 'resetModal', 'resetClose', 'btnCancelReset', 'btnConfirmReset', 'toast', 'stageDot', 'stageStatus', 'stageChip', 'guideLabel', 'extractModal', 'extractClose', 'extractNote', 'extractList', 'btnApplyExtract', 'btnCancelExtract']) {
+  for (const id of ['saveState', 'btnReset', 'btnExport', 'btnUndo', 'btnRedo', 'btnSponsor', 'presetGrid', 'inputCompany', 'inputTitle', 'inputSubline', 'inputCode', 'fieldSub', 'fieldCode', 'companyMeta', 'refEmpty', 'refPanel', 'refThumb', 'refFileName', 'refFileSub', 'refRemove', 'refAlign', 'refFit', 'refShow', 'refLock', 'refReset', 'refFile', 'refImg', 'btnUploadRef', 'btnFitRef', 'btnExtract', 'btnGuides', 'btnGrid', 'board', 'sheet', 'gridLayer', 'sealCanvas', 'guidesSvg', 'guideOuter', 'guideInner', 'guideArc', 'secNav', 'sections', 'btnExport2', 'exportModal', 'exportClose', 'exportPreview', 'exportPreviewWrap', 'exportMeta', 'exportSizes', 'exportBg', 'exportDimension', 'exportDpi', 'exportFilename', 'btnDownload', 'btnCopy', 'btnExportCfg', 'btnImportCfg', 'cfgFile', 'resetModal', 'resetClose', 'btnCancelReset', 'btnConfirmReset', 'toast', 'stageDot', 'stageStatus', 'stageChip', 'guideLabel', 'extractModal', 'extractClose', 'extractNote', 'extractList', 'btnApplyExtract', 'btnCancelExtract', 'sponsorModal', 'sponsorClose', 'btnSponsorClose', 'sponsorQrImg', 'sponsorQrEmpty']) {
     E[id] = document.getElementById(id);
   }
   buildSections();
@@ -4269,7 +4376,7 @@ function init() {
     }, 1800);
   }
   window.SealApp = {
-    version: '1.2',
+    version: '1.3',
     getState() { return cloneState(state); },
     getPresets() {
       return PRESETS.map((p) => ({ id: p.spec.id, name: p.spec.name, desc: p.spec.desc, tag: p.spec.tag }));
@@ -4294,6 +4401,14 @@ function init() {
       return cloneState(state);
     },
     loadPreset(id, opts) { return loadPreset(id, opts); },
+    openSponsor() { openSponsor(); },
+    closeSponsor() { closeSponsor(); },
+    sponsorInfo() {
+      const img = E.sponsorQrImg;
+      const src = img ? (img.getAttribute('src') || '') : '';
+      const configured = !!(img && !img.hidden && src.indexOf('data:image/') === 0 && src.indexOf('data:image/svg+xml') !== 0);
+      return { configured, hasQrImage: configured, modalOpen: !!(E.sponsorModal && !E.sponsorModal.hidden) };
+    },
     undo() { undoEdit(); return cloneState(state); },
     redo() { redoEdit(); return cloneState(state); },
     historyInfo() { return { length: historyStack.length, index: histIndex, canUndo: histIndex > 0, canRedo: histIndex < historyStack.length - 1 }; },
